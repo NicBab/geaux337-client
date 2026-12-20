@@ -1,0 +1,65 @@
+"use client";
+import type { EventRecord } from "../events.types";
+import Link from "next/link";
+import { MediaImage } from "@/components/ui/MediaImage";
+import FavoriteButton from "./FavoriteButton";
+import { categoryLabel, categoryStyle } from "../event-categories";
+import { formatTime, priceLabel } from "@/lib/dates";
+
+export default function EventCard({
+  event,
+  saved,
+  onToggleSaved,
+}: {
+  event: EventRecord;
+  saved: boolean;
+  onToggleSaved: () => void;
+}) {
+  const free = Number(event.price) <= 0;
+  const style = categoryStyle(event.category);
+
+  return (
+    <li className="relative">
+      <Link
+        href={`/events/${event.id}`}
+        className="flex gap-3.5 py-4 pl-5 pr-12 transition-colors active:bg-foreground/[0.03]"
+      >
+        <div className="h-[104px] w-[104px] shrink-0 overflow-hidden rounded-[18px] bg-muted">
+          <MediaImage
+            src={event.image_url}
+            alt={event.title}
+            className="block h-full w-full"
+          />
+        </div>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+            <span className={style.text}>{categoryLabel(event.category)}</span>
+            <span className="text-foreground/25">·</span>
+            <span>{formatTime(event.start_time)}</span>
+          </p>
+          <h3 className="mt-1 line-clamp-2 text-[15.5px] font-semibold leading-[1.32] tracking-[-0.012em] text-foreground">
+            {event.title}
+          </h3>
+          <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">
+            {event.venue_name}
+          </p>
+          {free ? (
+            <span className="mt-1.5 inline-flex items-center rounded-full bg-bayou/10 px-2 py-0.5 text-[11px] font-semibold text-bayou">
+              Free
+            </span>
+          ) : (
+            <p className="mt-1.5 text-[13px] font-semibold text-foreground">
+              {priceLabel(event.price)}
+            </p>
+          )}
+        </div>
+      </Link>
+      <FavoriteButton
+        active={saved}
+        onClick={onToggleSaved}
+        label={event.title}
+        className="absolute right-2.5 top-3"
+      />
+    </li>
+  );
+}

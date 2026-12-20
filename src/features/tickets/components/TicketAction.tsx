@@ -1,0 +1,150 @@
+"use client";
+import { useState } from "react";
+import { ExternalLink, Minus, Plus } from "lucide-react";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/Drawer";
+import { priceLabel } from "@/lib/dates";
+
+type Props = {
+  title: string;
+  price: number;
+  ageInfo?: string;
+  mode?: "external" | "native" | "none";
+  link?: string;
+  remaining?: number;
+  preview: boolean;
+};
+export function TicketAction({
+  title,
+  price,
+  ageInfo,
+  mode,
+  link,
+  remaining,
+  preview,
+}: Props) {
+  const [open, setOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const max = Math.min(8, remaining ?? 8);
+  const external = mode === "external" && link && /^https:\/\//i.test(link);
+  const native = mode === "native" && preview;
+  if (!external && !native) return <div className="h-10" />;
+  return (
+    <>
+      <div className="h-32" />
+      <div className="fixed bottom-[calc(64px_+_env(safe-area-inset-bottom,0px))] left-1/2 z-30 w-full max-w-[520px] -translate-x-1/2 border-t border-border/70 bg-background/95 px-5 py-3 backdrop-blur-xl">
+        <div className="flex items-center gap-4">
+          <div>
+            <p className="text-[17px] font-semibold tracking-[-0.02em]">
+              {priceLabel(price)}
+            </p>
+            <p className="text-[11.5px] text-muted-foreground">
+              {native && remaining !== undefined
+                ? `${remaining} spots left`
+                : ageInfo || "All ages"}
+            </p>
+          </div>
+          {external ? (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground"
+            >
+              Ticket website <ExternalLink className="h-4 w-4" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled={max === 0}
+              onClick={() => setOpen(true)}
+              className="h-12 flex-1 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              {max === 0 ? "Sold out" : "Get tickets"}
+            </button>
+          )}
+        </div>
+      </div>
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerContent className="mx-auto w-full max-w-[520px] rounded-t-[28px] border-border bg-background">
+          <DrawerTitle className="sr-only">Tickets for {title}</DrawerTitle>
+          <DrawerDescription className="sr-only">
+            Select ticket quantity
+          </DrawerDescription>
+          <div className="px-5 pb-10 pt-3">
+            <p className="text-[20px] font-semibold tracking-[-0.025em]">
+              Get tickets
+            </p>
+            <p className="mt-1 text-[13px] text-muted-foreground">{title}</p>
+            <div className="mt-5 flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
+              <div>
+                <p className="text-[14px] font-medium">Tickets</p>
+                <p className="mt-0.5 text-[12px] text-muted-foreground">
+                  {priceLabel(price)} each
+                  {remaining !== undefined ? ` · ${remaining} available` : ""}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Fewer tickets"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-border disabled:opacity-35"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="w-4 text-center text-[15px] font-semibold tabular">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  aria-label="More tickets"
+                  disabled={quantity >= max}
+                  onClick={() => setQuantity((q) => Math.min(max, q + 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-border disabled:opacity-35"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between px-1">
+              <span className="text-[13px] text-muted-foreground">
+                Subtotal
+              </span>
+              <span className="text-[16px] font-semibold tabular">
+                {priceLabel(price * quantity)}
+              </span>
+            </div>
+            <p
+              className="mt-3 text-center text-[12.5px] text-muted-foreground"
+              role="status"
+            >
+              {preview
+                ? "UI preview only. No payments or reservations are processed."
+                : "Native ticket sales are not yet available."}
+            </p>
+            <button
+              type="button"
+              disabled
+              className="mt-4 h-12 w-full rounded-full bg-primary text-[15px] font-semibold text-primary-foreground opacity-50"
+            >
+              Continue to payment
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="mt-1 h-11 w-full text-[14px] font-medium text-muted-foreground"
+            >
+              Not now
+            </button>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+}
