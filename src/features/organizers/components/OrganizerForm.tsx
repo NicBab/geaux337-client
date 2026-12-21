@@ -5,10 +5,26 @@ import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 import { Textarea } from "@/components/ui/Textarea";
 
-export default function OrganizerForm() {
+type ApplicationInput = {
+  organization: string;
+  contact_email: string;
+  event_focus: string;
+  message: string;
+  smsConsent: true;
+};
+export default function OrganizerForm({
+  email,
+  submit,
+}: {
+  email: string;
+  submit: (form: ApplicationInput) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [consent, setConsent] = useState(false);
   const [form, setForm] = useState({
     organization: "",
-    contact_email: "",
+    contact_email: email,
     event_focus: "",
     message: "",
   });
@@ -20,7 +36,19 @@ export default function OrganizerForm() {
 
   return (
     <form
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (busy || !consent) return;
+        setBusy(true);
+        setError("");
+        try {
+          await submit({ ...form, smsConsent: true });
+        } catch (e) {
+          setError(e instanceof Error ? e.message : "Submission failed.");
+        } finally {
+          setBusy(false);
+        }
+      }}
       className="mt-6 space-y-4"
     >
       <div className="space-y-1.5">
@@ -32,6 +60,9 @@ export default function OrganizerForm() {
         </Label>
         <Input
           id="organization"
+          required
+          minLength={2}
+          maxLength={160}
           value={form.organization}
           onChange={field("organization")}
           placeholder="Bayou Sound Collective"
@@ -48,6 +79,8 @@ export default function OrganizerForm() {
         </Label>
         <Input
           id="contact_email"
+          required
+          maxLength={254}
           type="email"
           value={form.contact_email}
           onChange={field("contact_email")}
@@ -65,6 +98,9 @@ export default function OrganizerForm() {
         </Label>
         <Input
           id="event_focus"
+          required
+          minLength={2}
+          maxLength={300}
           value={form.event_focus}
           onChange={field("event_focus")}
           placeholder="Monthly songwriter nights"
@@ -81,6 +117,7 @@ export default function OrganizerForm() {
         </Label>
         <Textarea
           id="message"
+          maxLength={2000}
           value={form.message}
           onChange={field("message")}
           rows={3}
@@ -89,16 +126,30 @@ export default function OrganizerForm() {
         />
       </div>
 
-      <p className="text-center text-[12.5px] text-muted-foreground">
-        Application submission will be enabled with the organizer backend.
-      </p>
+      <label className="flex items-start gap-2 text-[12.5px] text-muted-foreground">
+        <input
+          type="checkbox"
+          required
+          checked={consent}
+          onChange={(event) => setConsent(event.target.checked)}
+          className="mt-1 accent-primary"
+        />
+        I agree to receive transactional SMS messages about my organizer
+        application and activation at my verified phone number. Message and data
+        rates may apply.
+      </label>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       <button
         type="submit"
-        disabled
+        disabled={busy || !consent}
         className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground transition-opacity disabled:opacity-50"
       >
-        Send application
+        {busy ? "Sending…" : "Send application"}
       </button>
       <p className="text-center text-[11.5px] leading-relaxed text-muted-foreground">
         A person reviews every application, so it may take a couple of days.

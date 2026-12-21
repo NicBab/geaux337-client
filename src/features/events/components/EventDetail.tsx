@@ -1,5 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { eventPhase } from "@/lib/dates";
 import { useRouter } from "next/navigation";
 import type { EventRecord } from "../events.types";
 import { useEventCatalog } from "../hooks/useEventCatalog";
@@ -9,22 +11,45 @@ import {
   Clock,
   MapPin,
   Navigation,
+  ExternalLink,
 } from "lucide-react";
+import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { businessWebsiteUrl } from "../event-website";
 import FavoriteButton from "./FavoriteButton";
 import { categoryLabel, categoryStyle } from "../event-categories";
 import { formatLongDay, formatTime, priceLabel } from "@/lib/dates";
 import { cn } from "@/lib/class-names";
 
 export default function EventDetail({
-  event,
+  event: requestedEvent,
   children,
 }: {
   event: EventRecord;
   children?: ReactNode;
 }) {
   const router = useRouter();
-  const { ids, toggle } = useEventCatalog();
+  const { events, ids, toggle, now } = useEventCatalog();
+  const event = events.find((row) => row.id === requestedEvent.id);
+  if (!event)
+    return (
+      <div className="px-8 py-20 text-center">
+        <p className="text-[17px] font-semibold">
+          This event has been archived
+        </p>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          It is no longer in the active event catalog.
+        </p>
+        <Link
+          href="/"
+          className="mt-5 inline-flex h-10 items-center rounded-full bg-primary px-5 text-[13px] font-semibold text-primary-foreground"
+        >
+          Explore events
+        </Link>
+      </div>
+    );
+  const website = businessWebsiteUrl(event.website_url);
+  const passed = eventPhase(event, now) === "passed";
   const style = categoryStyle(event.category);
   const free = Number(event.price) <= 0;
   const address = [event.address, `${event.city}, LA`]
@@ -69,6 +94,11 @@ export default function EventDetail({
           )}
         >
           {categoryLabel(event.category)}
+          {passed && (
+            <span className="ml-2 rounded-full bg-muted px-2 py-1 text-muted-foreground">
+              Passed
+            </span>
+          )}
         </p>
         <h1 className="mt-2 text-[25px] font-semibold leading-[1.18] tracking-[-0.03em] text-foreground">
           {event.title}
@@ -127,6 +157,7 @@ export default function EventDetail({
           >
             {priceLabel(event.price)}
           </span>
+          {!passed && <TicketAvailability event={event} />}
           {event.age_info ? (
             <span className="rounded-full bg-muted px-3 py-1.5 text-[12.5px] font-medium text-foreground">
               {event.age_info}
@@ -145,6 +176,17 @@ export default function EventDetail({
           </>
         ) : null}
 
+        {website && (
+          <a
+            href={website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-[13px] font-semibold text-foreground"
+          >
+            Visit business website{" "}
+            <ExternalLink className="h-4 w-4 text-brand" />
+          </a>
+        )}
         {event.organizer ? (
           <p className="mt-6 border-t border-border/70 pt-4 text-[12.5px] text-muted-foreground">
             Hosted by {event.organizer}
@@ -152,7 +194,7 @@ export default function EventDetail({
         ) : null}
       </div>
 
-      {children}
+      {passed ? <div className="h-10" /> : children}
     </div>
   );
 }

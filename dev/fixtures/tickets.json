@@ -1,0 +1,59 @@
+[
+  {
+    "id": "preview-order-art",
+    "eventTitle": "Beginner Watercolor Class",
+    "venue": "Sample Arts Space",
+    "city": "Lafayette",
+    "dayOffset": 1,
+    "hour": 19,
+    "duration": 2,
+    "paidCents": 5000,
+    "imageFile": "preview-art.jpg",
+    "tickets": [
+      {
+        "code": "GEAUX-PREVIEW-A1",
+        "status": "valid",
+        "qrFile": "preview-ticket-a1.png"
+      },
+      {
+        "code": "GEAUX-PREVIEW-A2",
+        "status": "valid",
+        "qrFile": "preview-ticket-a2.png"
+      }
+    ]
+  },
+  {
+    "id": "preview-order-history",
+    "eventTitle": "Sample Pottery Workshop",
+    "venue": "Sample Arts Space",
+    "city": "Lafayette",
+    "dayOffset": -7,
+    "hour": 18,
+    "duration": 2,
+    "paidCents": 1500,
+    "imageFile": "preview-art.jpg",
+    "tickets": [
+      {
+        "code": "GEAUX-PREVIEW-H1",
+        "status": "used"
+      }
+    ]
+  },
+  {
+    "id": "preview-order-refunded",
+    "eventTitle": "Beginner Watercolor Class",
+    "venue": "Sample Arts Space",
+    "city": "Lafayette",
+    "dayOffset": 1,
+    "hour": 19,
+    "duration": 2,
+    "paidCents": 2500,
+    "imageFile": "preview-art.jpg",
+    "tickets": [
+      {
+        "code": "GEAUX-PREVIEW-A6",
+        "status": "refunded"
+      }
+    ]
+  }
+]

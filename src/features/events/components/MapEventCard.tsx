@@ -1,6 +1,9 @@
 "use client";
+import { useEventCatalog } from "../hooks/useEventCatalog";
+import { eventPhase } from "@/lib/dates";
 import type { EventRecord } from "../events.types";
 import Link from "next/link";
+import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { formatShortDay, formatTime, priceLabel } from "@/lib/dates";
 import { X } from "lucide-react";
@@ -12,6 +15,8 @@ export default function MapEventCard({
   event: EventRecord;
   onClose: () => void;
 }) {
+  const { now } = useEventCatalog();
+  const passed = eventPhase(event, now) === "passed";
   return (
     <div className="relative overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_16px_40px_-16px_rgba(16,12,8,0.35)]">
       <button
@@ -38,8 +43,9 @@ export default function MapEventCard({
             {event.title}
           </p>
           <p className="mt-1 line-clamp-1 text-[12.5px] text-muted-foreground">
-            {event.venue_name} · {priceLabel(event.price)}
+            {event.venue_name} · {passed ? "Passed" : priceLabel(event.price)}
           </p>
+          {!passed && <TicketAvailability event={event} className="mt-1" />}
         </div>
       </Link>
     </div>

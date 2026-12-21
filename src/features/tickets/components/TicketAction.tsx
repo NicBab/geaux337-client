@@ -16,6 +16,7 @@ type Props = {
   mode?: "external" | "native" | "none";
   link?: string;
   remaining?: number;
+  maxPerOrder?: number;
   preview: boolean;
 };
 export function TicketAction({
@@ -25,11 +26,13 @@ export function TicketAction({
   mode,
   link,
   remaining,
+  maxPerOrder = 6,
   preview,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const max = Math.min(8, remaining ?? 8);
+  const max = Math.max(0, Math.min(maxPerOrder, remaining ?? 0));
+  const selectedQuantity = Math.min(quantity, max);
   const external = mode === "external" && link && /^https:\/\//i.test(link);
   const native = mode === "native" && preview;
   if (!external && !native) return <div className="h-10" />;
@@ -61,7 +64,10 @@ export function TicketAction({
             <button
               type="button"
               disabled={max === 0}
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                setQuantity(1);
+                setOpen(true);
+              }}
               className="h-12 flex-1 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground disabled:opacity-50"
             >
               {max === 0 ? "Sold out" : "Get tickets"}
@@ -92,19 +98,19 @@ export function TicketAction({
                 <button
                   type="button"
                   aria-label="Fewer tickets"
-                  disabled={quantity <= 1}
+                  disabled={selectedQuantity <= 1}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="flex h-8 w-8 items-center justify-center rounded-full border border-border disabled:opacity-35"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
                 <span className="w-4 text-center text-[15px] font-semibold tabular">
-                  {quantity}
+                  {selectedQuantity}
                 </span>
                 <button
                   type="button"
                   aria-label="More tickets"
-                  disabled={quantity >= max}
+                  disabled={selectedQuantity >= max}
                   onClick={() => setQuantity((q) => Math.min(max, q + 1))}
                   className="flex h-8 w-8 items-center justify-center rounded-full border border-border disabled:opacity-35"
                 >
@@ -112,12 +118,15 @@ export function TicketAction({
                 </button>
               </div>
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Maximum {maxPerOrder} per order, subject to availability.
+            </p>
             <div className="mt-4 flex items-center justify-between px-1">
               <span className="text-[13px] text-muted-foreground">
                 Subtotal
               </span>
               <span className="text-[16px] font-semibold tabular">
-                {priceLabel(price * quantity)}
+                {priceLabel(price * selectedQuantity)}
               </span>
             </div>
             <p

@@ -11,7 +11,7 @@ import ViewToggle from "./ViewToggle";
 import { dateButtonLabel } from "@/lib/dates";
 
 export default function ExplorePage() {
-  const { events: catalog, ids, toggle, unavailable } = useEventCatalog();
+  const { events: catalog, now, ids, toggle, unavailable } = useEventCatalog();
   const {
     quick,
     setQuick,
@@ -25,7 +25,7 @@ export default function ExplorePage() {
     setSearch,
     range,
     filtered: events,
-  } = useEventFilters(catalog);
+  } = useEventFilters(catalog, now);
   return (
     <div>
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/88 backdrop-blur-xl">
@@ -77,6 +77,7 @@ export default function ExplorePage() {
           savedIds={ids}
           onToggleSaved={toggle}
           grouped={quick === "weekend"}
+          promotionCategory={category}
           onShowWeekend={() => {
             setSearch("");
             setCategory("all");

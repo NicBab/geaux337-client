@@ -1,4 +1,4 @@
-# Geaux337 Client — UI Batch 01
+# Geaux337 Client — Authentication Batch 02
 
 Mobile-first consumer application migrated from the updated Base44 export. This is a new standalone Next.js repository, not a patch to the Base44 project.
 
@@ -19,8 +19,14 @@ Browse http://localhost:3001. Resize your desktop browser to a mobile viewport o
 - Map: Leaflet/CARTO maps with selectable event pins and cards.
 - Profile: guest entry, appearance, invite sheet and organizer application form.
 - Ticketing: external ticket URLs are the discovery-launch model. A development-only limited-capacity class illustrates native quantity selection and a disabled payment action. The ticket wallet and native-sale action are hidden from production navigation.
-- Authentication: login and registration entry screens only. Clerk, real social sign-in, user persistence, MFA, and authorization will be implemented in the backend integration phase.
+- Authentication: Clerk login/registration, verified contact management, server-backed organizer application and activation. Social connections and required SMS verification must be enabled in the Clerk dashboard.
 - No Base44 SDK, JSX source, Vite, or TanStack Router in the migrated repository.
+
+## Authentication setup
+
+Copy the example to a private `.env.local` only if one does not exist. Use the same Clerk application and matching keys in all three frontends and the server. Set the API and frontend origins to the real development addresses. Restart after changes; rebuild after changing public environment variables in production.
+
+Registration routes to Profile. Configure required, verified phone sign-up in Clerk. Organizer activation uses a separate text code issued only after admin approval; verify access using the original account. The code never appears in the URL. Unconfigured login is unavailable, rather than simulated.
 
 ## Development-only catalog
 

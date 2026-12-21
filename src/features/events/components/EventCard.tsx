@@ -1,6 +1,9 @@
 "use client";
+import { useEventCatalog } from "../hooks/useEventCatalog";
+import { eventPhase } from "@/lib/dates";
 import type { EventRecord } from "../events.types";
 import Link from "next/link";
+import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
 import FavoriteButton from "./FavoriteButton";
 import { categoryLabel, categoryStyle } from "../event-categories";
@@ -15,6 +18,8 @@ export default function EventCard({
   saved: boolean;
   onToggleSaved: () => void;
 }) {
+  const { now } = useEventCatalog();
+  const passed = eventPhase(event, now) === "passed";
   const free = Number(event.price) <= 0;
   const style = categoryStyle(event.category);
 
@@ -43,7 +48,11 @@ export default function EventCard({
           <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">
             {event.venue_name}
           </p>
-          {free ? (
+          {passed ? (
+            <span className="mt-1.5 inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+              Passed
+            </span>
+          ) : free ? (
             <span className="mt-1.5 inline-flex items-center rounded-full bg-bayou/10 px-2 py-0.5 text-[11px] font-semibold text-bayou">
               Free
             </span>
@@ -52,6 +61,7 @@ export default function EventCard({
               {priceLabel(event.price)}
             </p>
           )}
+          {!passed && <TicketAvailability event={event} className="mt-1" />}
         </div>
       </Link>
       <FavoriteButton

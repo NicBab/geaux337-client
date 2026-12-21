@@ -1,6 +1,7 @@
 import { CalendarPlus, Megaphone, Users } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
-import OrganizerForm from "./OrganizerForm";
+import { OrganizerApplication } from "./OrganizerApplication";
+import { clerkConfigured } from "@/config/auth";
 
 const PERKS = [
   {
@@ -38,7 +39,13 @@ export default function OrganizerPage() {
           ))}
         </ul>
 
-        <OrganizerForm />
+        {clerkConfigured ? (
+          <OrganizerApplication />
+        ) : (
+          <p className="mt-6 text-sm text-muted-foreground">
+            Organizer registration requires Clerk configuration.
+          </p>
+        )}
       </div>
     </div>
   );

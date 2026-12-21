@@ -1,9 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
-import { rangeForDate, rangeForQuick } from "@/lib/dates";
+import { eventPhase, rangeForDate, rangeForQuick } from "@/lib/dates";
 import type { CategoryFilter, QuickFilter, EventRecord } from "../events.types";
 
-export function useEventFilters(events: EventRecord[]) {
+export function useEventFilters(events: EventRecord[], now: number) {
   const [quick, setQuick] = useState<QuickFilter>("today");
   const [pickedDate, setPickedDate] = useState<Date | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
@@ -13,17 +13,24 @@ export function useEventFilters(events: EventRecord[]) {
     () =>
       quick === "custom" && pickedDate
         ? rangeForDate(pickedDate)
-        : rangeForQuick(quick),
-    [quick, pickedDate],
+        : rangeForQuick(quick, new Date(now)),
+    [quick, pickedDate, now],
   );
   const filtered = useMemo(
     () =>
       events.filter((event) => {
         const starts = new Date(event.start_time);
+        const ends = new Date(event.end_time || event.start_time);
+        const inRange =
+          starts < range.end && (starts >= range.start || ends > range.start);
+        // The Today feed retains completed previous-day events through their Central 3 AM cutoff.
+        const inGracePeriod =
+          quick === "today" &&
+          starts < range.start &&
+          eventPhase(event, now) === "passed";
         const term = search.trim().toLowerCase();
         return (
-          starts >= range.start &&
-          starts < range.end &&
+          (inRange || inGracePeriod) &&
           (category === "all" || event.category === category) &&
           (!city || event.city === city) &&
           (!term ||
@@ -32,7 +39,7 @@ export function useEventFilters(events: EventRecord[]) {
             ))
         );
       }),
-    [events, range, category, city, search],
+    [events, range, quick, now, category, city, search],
   );
   function selectDate(date: Date) {
     setPickedDate(date);

@@ -14,7 +14,7 @@ const MapView = dynamic(() => import("./MapView"), {
   loading: () => <div className="h-full w-full bg-canvas" />,
 });
 export default function MapPage() {
-  const { events: catalog, preview, unavailable } = useEventCatalog();
+  const { events: catalog, now, preview, unavailable } = useEventCatalog();
   const {
     quick,
     setQuick,
@@ -22,7 +22,7 @@ export default function MapPage() {
     selectDate,
     range,
     filtered: events,
-  } = useEventFilters(catalog);
+  } = useEventFilters(catalog, now);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = events.find((event) => event.id === selectedId);
   return (

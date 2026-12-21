@@ -1,4 +1,10 @@
 import { AuthEntry } from "@/features/auth/components/AuthEntry";
-export default function Page() {
-  return <AuthEntry mode="login" />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ activate?: string }>;
+}) {
+  return (
+    <AuthEntry mode="login" activate={(await searchParams).activate === "1"} />
+  );
 }

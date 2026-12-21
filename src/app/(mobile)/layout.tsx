@@ -10,7 +10,7 @@ export default async function MobileLayout({
 }) {
   const catalog = await getEventCatalog();
   return (
-    <EventCatalogProvider catalog={catalog}>
+    <EventCatalogProvider catalog={catalog} initialNow={catalog.generatedAt}>
       <AppShell preview={catalog.preview}>{children}</AppShell>
     </EventCatalogProvider>
   );

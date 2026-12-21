@@ -20,6 +20,7 @@ export default async function Page({
         mode={event.ticket_mode}
         link={event.ticket_url}
         remaining={event.remaining}
+        maxPerOrder={event.max_per_order}
         preview={catalog.preview}
       />
     </EventDetail>
