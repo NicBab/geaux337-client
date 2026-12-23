@@ -87,3 +87,7 @@ coordinates. Multiple overlapping markers can be opened to choose an event.
 Unlocated listings remain visible in Explore; the directions action uses saved
 coordinates when available, otherwise the street address. If tile requests fail,
 the list remains accessible. No schema changes or new client dependencies.
+
+## Event covers — Batch 23A
+
+The public event API provides optimized image URLs when a managed cover is published. Standard/promoted cards use the medium derivative, map cards the thumbnail, and event details the large derivative. Older external HTTPS covers continue to work as fallbacks. No R2 credentials or private image IDs are needed in this repo.

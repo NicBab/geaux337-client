@@ -30,7 +30,7 @@ export default function MapEventCard({
       <Link href={`/events/${event.id}`} className="flex gap-3 p-3">
         <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[14px] bg-muted">
           <MediaImage
-            src={event.image_url}
+            src={event.image_thumbnail_url ?? event.image_url}
             alt={event.title}
             className="block h-full w-full"
           />

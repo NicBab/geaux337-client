@@ -67,7 +67,7 @@ export default function EventDetail({
     <div>
       <div className="relative h-[300px] w-full overflow-hidden bg-muted">
         <MediaImage
-          src={event.image_url}
+          src={event.image_detail_url ?? event.image_url}
           alt={event.title}
           className="block h-full w-full"
         />

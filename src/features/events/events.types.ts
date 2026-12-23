@@ -25,6 +25,8 @@ export type EventRecord = {
   age_info?: string;
   organizer?: string;
   image_url?: string;
+  image_thumbnail_url?: string;
+  image_detail_url?: string;
   latitude: number | null;
   longitude: number | null;
   website_url?: string;
@@ -63,6 +65,8 @@ export type PublicEvent = {
   city: string;
   ageInfo: string;
   imageUrl: string | null;
+  imageThumbnailUrl?: string | null;
+  imageDetailUrl?: string | null;
   websiteUrl: string | null;
   latitude: number | null;
   longitude: number | null;

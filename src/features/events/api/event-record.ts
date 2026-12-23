@@ -84,6 +84,8 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
     age_info: row.ageInfo,
     organizer: row.hostName,
     image_url: businessWebsiteUrl(row.imageUrl ?? undefined),
+    image_thumbnail_url: businessWebsiteUrl(row.imageThumbnailUrl ?? undefined),
+    image_detail_url: businessWebsiteUrl(row.imageDetailUrl ?? undefined),
     website_url: businessWebsiteUrl(row.websiteUrl ?? undefined),
     latitude: mapped ? row.latitude : null,
     longitude: mapped ? row.longitude : null,
