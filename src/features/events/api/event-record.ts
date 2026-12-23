@@ -1,0 +1,94 @@
+import { businessWebsiteUrl } from "../event-website";
+import type { EventRecord, PublicEvent } from "../events.types";
+
+export const publicEventIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const categories = {
+  MUSIC: "music",
+  FOOD: "food",
+  FESTIVALS: "festivals",
+  FAMILY: "family",
+  SPORTS: "sports",
+  ARTS: "arts",
+  NIGHTLIFE: "nightlife",
+} as const;
+
+export function mapPublicEvent(row: PublicEvent): EventRecord {
+  const starts = Date.parse(row.startsAt);
+  const ends = Date.parse(row.endsAt);
+  const archive = Date.parse(row.archiveAt);
+  if (
+    !publicEventIdPattern.test(row.id) ||
+    !Object.hasOwn(categories, row.category) ||
+    !["PUBLISHED", "PASSED"].includes(row.status) ||
+    !["NONE", "EXTERNAL"].includes(row.ticketMode) ||
+    ![
+      row.title,
+      row.description,
+      row.hostName,
+      row.venueName,
+      row.address,
+      row.city,
+      row.ageInfo,
+    ].every((value) => typeof value === "string") ||
+    ![row.startsAt, row.endsAt, row.archiveAt].every(
+      (value) => typeof value === "string",
+    ) ||
+    ![starts, ends, archive].every(Number.isFinite) ||
+    ends <= starts ||
+    archive <= ends ||
+    !Number.isSafeInteger(row.priceCents) ||
+    row.priceCents < 0
+  ) {
+    throw new Error("Invalid public event response");
+  }
+  const mapped =
+    typeof row.latitude === "number" &&
+    typeof row.longitude === "number" &&
+    Number.isFinite(row.latitude) &&
+    Number.isFinite(row.longitude) &&
+    Math.abs(row.latitude) <= 90 &&
+    Math.abs(row.longitude) <= 180;
+  const ticketUrl =
+    row.ticketMode === "EXTERNAL"
+      ? businessWebsiteUrl(row.ticketUrl ?? undefined)
+      : undefined;
+  if (row.ticketMode === "EXTERNAL" && !ticketUrl)
+    throw new Error("Invalid external ticket link");
+  // Only a server-issued, well-formed activation window can produce a larger card.
+  const promotion = row.promotion;
+  const validPromotion =
+    promotion &&
+    (promotion.placement === "category" ||
+      promotion.placement === "homepage") &&
+    typeof promotion.startsAt === "string" &&
+    typeof promotion.endsAt === "string" &&
+    Number.isFinite(Date.parse(promotion.startsAt)) &&
+    Number.isFinite(Date.parse(promotion.endsAt)) &&
+    Date.parse(promotion.startsAt) < Date.parse(promotion.endsAt) &&
+    Date.parse(promotion.endsAt) <= ends &&
+    row.status === "PUBLISHED";
+  return {
+    promotion: validPromotion ? promotion : undefined,
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    category: categories[row.category],
+    status: row.status === "PASSED" ? "passed" : "published",
+    start_time: row.startsAt,
+    end_time: row.endsAt,
+    archiveAt: row.archiveAt,
+    venue_name: row.venueName,
+    address: row.address,
+    city: row.city,
+    age_info: row.ageInfo,
+    organizer: row.hostName,
+    image_url: businessWebsiteUrl(row.imageUrl ?? undefined),
+    website_url: businessWebsiteUrl(row.websiteUrl ?? undefined),
+    latitude: mapped ? row.latitude : null,
+    longitude: mapped ? row.longitude : null,
+    ticket_mode: row.ticketMode === "EXTERNAL" ? "external" : "none",
+    ticket_url: ticketUrl,
+    price: row.priceCents / 100,
+  };
+}

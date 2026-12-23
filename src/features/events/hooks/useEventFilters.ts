@@ -32,11 +32,15 @@ export function useEventFilters(events: EventRecord[], now: number) {
         return (
           (inRange || inGracePeriod) &&
           (category === "all" || event.category === category) &&
-          (!city || event.city === city) &&
+          (!city || event.city.toLowerCase() === city.toLowerCase()) &&
           (!term ||
-            [event.title, event.venue_name, event.organizer ?? ""].some(
-              (value) => value.toLowerCase().includes(term),
-            ))
+            [
+              event.title,
+              event.venue_name,
+              event.organizer ?? "",
+              event.city,
+              event.description,
+            ].some((value) => value.toLowerCase().includes(term)))
         );
       }),
     [events, range, quick, now, category, city, search],

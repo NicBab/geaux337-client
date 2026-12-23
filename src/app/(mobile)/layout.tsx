@@ -3,6 +3,8 @@ import AppShell from "@/components/layout/AppShell";
 import { EventCatalogProvider } from "@/features/events/components/EventCatalogProvider";
 import { getEventCatalog } from "@/features/events/api/event-catalog";
 
+export const dynamic = "force-dynamic";
+
 export default async function MobileLayout({
   children,
 }: {

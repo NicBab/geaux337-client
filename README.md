@@ -1,4 +1,4 @@
-# Geaux337 Client — Authentication Batch 02
+# Geaux337 Client
 
 Mobile-first consumer application migrated from the updated Base44 export. This is a new standalone Next.js repository, not a patch to the Base44 project.
 
@@ -16,7 +16,7 @@ Browse http://localhost:3001. Resize your desktop browser to a mobile viewport o
 ## Development scope
 
 - Explore: date picker, Today/Tonight/Tomorrow/This Weekend, city, categories, text search, list/map switch, event details and favorites.
-- Map: Leaflet/CARTO maps with selectable event pins and cards.
+- Map: Leaflet/Geoapify maps with selectable event pins and cards.
 - Profile: guest entry, appearance, invite sheet and organizer application form.
 - Ticketing: external ticket URLs are the discovery-launch model. A development-only limited-capacity class illustrates native quantity selection and a disabled payment action. The ticket wallet and native-sale action are hidden from production navigation.
 - Authentication: Clerk login/registration, verified contact management, server-backed organizer application and activation. Social connections and required SMS verification must be enabled in the Clerk dashboard.
@@ -28,17 +28,17 @@ Copy the example to a private `.env.local` only if one does not exist. Use the s
 
 Registration routes to Profile. Configure required, verified phone sign-up in Clerk. Organizer activation uses a separate text code issued only after admin approval; verify access using the original account. The code never appears in the URL. Unconfigured login is unavailable, rather than simulated.
 
-## Development-only catalog
+## Live event discovery — Batch 19
 
-The approved sample catalog is in `dev/fixtures/events.json`, with five photographic preview images in `dev/fixtures/images/`. The development catalog generates dates relative to today in America/Chicago. It is not genuine event data. Preview favorites are in-memory only, never an authenticated account. Sample external tickets use example.com.
+Explore, date/category/location filters, event detail and the map use the server's public event API in development and production. No development event fixtures are loaded or substituted. A missing event returns a not-found response; a service failure displays a retry state. The catalog refreshes on visible event screens, window focus, and explicit refresh. Completed listings show Passed through the next day at 3 AM Central, then disappear. Only the server's public records are displayed.
 
-The server-only catalog boundary reads these files only when NODE_ENV is development. Production builds have no live catalog until the centralized API is connected; no fixture is silently substituted. Preview image sources (Unsplash) are for evaluating the UI and do not establish actual event imagery:
+Events with valid coordinates receive map pins; other listings remain in Explore and support address directions. Address geocoding is available from event creation/editing in the management portals (Batch 23). Payment processing, ticket wallet, and paid placement are not connected to account data yet. Development-only ticket wallet samples remain isolated and outside live navigation.
 
-- Acoustic: photo-1516280440614-37939bbacd81
-- Market: photo-1488459716781-31db52582fe9
-- Art: photo-1513364776144-60967b0f800f
-- Family: photo-1519331379826-f10be5486c6f
-- Nightlife: photo-1514525253161-7a46d19cd819
+## Persistent saved events — Batch 20
+
+The heart action and Saved tab use the authenticated Events API with the active Clerk session. Favorites belong to the same consumer account on every device and across admin/organizer/staff access. Guests are directed to the existing login flow. The list and heart states update only after confirmed server responses, refresh on existing catalog revalidation, and reset when the Clerk session changes. Failures show a retry state instead of a false empty list.
+
+Saved events that are archived or otherwise no longer publicly visible disappear automatically. The server retains historical associations unless the user explicitly unsaves; no event records are deleted. The Saved tab uses its own authenticated response, independent of Explore filters. Install the matching server migration and API batch before testing. No new client dependencies or environment values are required.
 
 ## Planned repositories
 
@@ -50,7 +50,7 @@ The server-only catalog boundary reads these files only when NODE_ENV is develop
 | geaux337-admin     | 3003 | Platform-wide management, event moderation and metrics                     |
 | geaux337-server    | 5001 | API, Clerk identity verification, authorization, database and integrations |
 
-Only the client is delivered in this batch. The other repositories remain unimplemented. Organizer event submission will support three ticket modes: no ticket required, external URL, and future native ticketing (price, available spots/capacity, per-order limits). Stripe Connect onboarding, verified webhooks, inventory reservations, payment confirmation, ticket issuance, refund handling and QR check-in are deferred.
+Admin, organizer and server event management are implemented in the preceding batches. Marketing still awaits its finalized design. Organizer event submission will support three ticket modes: no ticket required, external URL, and future native ticketing (price, available spots/capacity, per-order limits). Stripe Connect onboarding, verified webhooks, inventory reservations, payment confirmation, ticket issuance, refund handling and QR check-in are deferred.
 
 The marketing repository will use the finalized Lovable design and the same server event records rather than a duplicated catalog.
 
@@ -67,3 +67,23 @@ npm run start
 `npm run dev:clean` and `npm run build:clean` remove the local Next.js cache first.
 
 See `AGENTS.md` for the unchanged approved Novaris frontend architecture and `UI-BATCH-01.md` for the file manifest.
+
+## Event analytics — Batch 21
+
+Visible event detail visits and outbound external ticket link activations submit best-effort, idempotent engagement requests, including guest visits. Link navigation is never blocked by analytics. Signed-in consumer sessions record one active user per Central civil day, deduplicated on the server. Saved-event engagement is recorded atomically by the server when a new favorite is created, not on repeated save requests. No personal visitor data or device tracking identifier is sent for views/clicks. External link clicks do not indicate ticket purchases. Install the matching server analytics migration and API.
+
+## Promotion placement — Batch 22
+
+The public catalog maps only server-authorized active promotion windows; selecting a request in another portal never adds priority. The existing larger promoted card and two-slot rotating section appear before regular listings in the matching category (category plans) or All feed (homepage plan), respecting existing date, city and search filters. Each event appears once per feed. Priority ends at the event/placement cutoff; expired cards return to normal and revoked listings refresh through the existing 30-second catalog refresh and manual Refresh. Install the Batch 22 server migration and API.
+
+## Location services — Batch 23
+
+Set the browser `NEXT_PUBLIC_GEOAPIFY_API_KEY` in .env.local and restart or rebuild.
+The existing Leaflet map uses Geoapify light and dark tiles with attribution.
+Nearby events uses a 25-mile straight-line filter only after the browser grants
+permission. Coordinates stay in component memory; the map tile viewport can reveal
+the approximate viewed area to the tile provider. The server receives no visitor
+coordinates. Multiple overlapping markers can be opened to choose an event.
+Unlocated listings remain visible in Explore; the directions action uses saved
+coordinates when available, otherwise the street address. If tile requests fail,
+the list remains accessible. No schema changes or new client dependencies.

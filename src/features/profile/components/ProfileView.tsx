@@ -1,7 +1,7 @@
 "use client";
 import { adminUrl, organizerUrl } from "@/config/auth";
 import type { OrganizerStatus } from "@/features/auth/api/organizer-access";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ChevronRight,
@@ -11,6 +11,7 @@ import {
   LogIn,
   Megaphone,
   ShieldCheck,
+  ScanLine,
   UserPlus,
 } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
@@ -25,6 +26,8 @@ export function ProfileView({
   status,
   statusMessage,
   platformAdmin = false,
+  staffDashboard = false,
+  staffInvitations,
   onRetryAccess,
   onSignOut,
   onManageAccount,
@@ -35,6 +38,8 @@ export function ProfileView({
   status?: OrganizerStatus;
   statusMessage?: string;
   platformAdmin?: boolean;
+  staffDashboard?: boolean;
+  staffInvitations?: ReactNode;
   onRetryAccess?: () => void;
   onSignOut?: () => void;
   onManageAccount?: () => void;
@@ -65,11 +70,17 @@ export function ProfileView({
                 title: "Application reviewed",
                 description: "Your application was not approved",
               }
-            : {
-                href: signedIn ? "/organizer" : "/login",
-                title: "Become an organizer",
-                description: "Host your own events on Geaux337",
-              };
+            : signedIn && staffDashboard
+              ? {
+                  href: organizerUrl + "/staff",
+                  title: "View staff dashboard",
+                  description: "Select your organization and check in guests",
+                }
+              : {
+                  href: signedIn ? "/organizer" : "/login",
+                  title: "Become an organizer",
+                  description: "Host your own events on Geaux337",
+                };
   const [inviteOpen, setInviteOpen] = useState(false);
   return (
     <div>
@@ -132,7 +143,11 @@ export function ProfileView({
               className="flex items-center gap-3.5 rounded-[20px] border border-brand/25 bg-brand/10 px-4 py-4 transition-colors active:bg-brand/15"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand">
-                <Megaphone className="h-[18px] w-[18px]" strokeWidth={2} />
+                {signedIn && staffDashboard && !organizerStatus ? (
+                  <ScanLine className="h-[18px] w-[18px]" strokeWidth={2} />
+                ) : (
+                  <Megaphone className="h-[18px] w-[18px]" strokeWidth={2} />
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px] font-semibold">
@@ -149,6 +164,23 @@ export function ProfileView({
             </Link>
           )}
         </div>
+
+        {signedIn &&
+          !platformAdmin &&
+          !statusMessage &&
+          staffDashboard &&
+          organizerStatus &&
+          organizerStatus !== "ACTIVE" && (
+            <a
+              href={organizerUrl + "/staff"}
+              className="mt-3 flex items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3.5 text-[14px] font-semibold"
+            >
+              <ScanLine className="size-[18px] text-brand" />
+              <span className="flex-1">View staff dashboard</span>
+              <ChevronRight className="size-4 text-brand" />
+            </a>
+          )}
+        {signedIn && !platformAdmin && staffInvitations}
 
         <div className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
           <Link

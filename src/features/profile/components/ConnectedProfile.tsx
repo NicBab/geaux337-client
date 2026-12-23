@@ -6,6 +6,8 @@ import {
   organizerRequest,
   type Access,
 } from "@/features/auth/api/organizer-access";
+import { useStaffAccess } from "@/features/organizations/hooks/useStaffAccess";
+import { StaffInvitations } from "@/features/organizations/components/StaffInvitations";
 import { ProfileView } from "./ProfileView";
 
 export function ConnectedProfile() {
@@ -53,11 +55,6 @@ export function ConnectedProfile() {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [userId, sessionId]);
-  if (!isLoaded)
-    return (
-      <p className="p-6 text-sm text-muted-foreground">Loading profile…</p>
-    );
-  if (!isSignedIn) return <ProfileView />;
   const current =
     access &&
     access.userId === userId &&
@@ -65,6 +62,27 @@ export function ConnectedProfile() {
     access.revision === revision
       ? access
       : null;
+  const staff = useStaffAccess({
+    getToken,
+    sessionId,
+    revision,
+    enabled: Boolean(current?.data && !current.data.platformAdmin),
+    verifiedPhone:
+      user?.primaryPhoneNumber?.verification?.status === "verified"
+        ? user.primaryPhoneNumber.phoneNumber
+        : null,
+  });
+  const refresh = () => setRevision((value) => value + 1);
+  const requiresStaffAccess =
+    current?.data &&
+    !current.data.platformAdmin &&
+    current.data.organizerStatus !== "ACTIVE";
+  if (!isLoaded)
+    return (
+      <p className="p-6 text-sm text-muted-foreground">Loading profile…</p>
+    );
+  if (!isSignedIn) return <ProfileView />;
+  if (!user) return <ProfileView />;
   return (
     <ProfileView
       name={
@@ -81,11 +99,30 @@ export function ConnectedProfile() {
       signedIn
       status={current?.data?.organizerStatus}
       platformAdmin={current?.data?.platformAdmin === true}
+      staffDashboard={staff.staffDashboard}
+      staffInvitations={
+        !current?.data?.platformAdmin &&
+        sessionId && (
+          <StaffInvitations
+            key={sessionId}
+            invitations={staff.invitations}
+            error={staff.invitationError}
+            getToken={getToken}
+            onRefresh={refresh}
+          />
+        )
+      }
       statusMessage={
-        current?.error ?? (!current ? "Loading dashboard access…" : undefined)
+        current?.error ??
+        (requiresStaffAccess ? staff.membershipError : undefined) ??
+        (!current || (requiresStaffAccess && staff.loading)
+          ? "Loading dashboard access…"
+          : undefined)
       }
       onRetryAccess={
-        current?.error ? () => setRevision((value) => value + 1) : undefined
+        current?.error || (requiresStaffAccess && staff.membershipError)
+          ? refresh
+          : undefined
       }
       onSignOut={() => void clerk.signOut({ redirectUrl: "/" })}
       onManageAccount={() => router.push("/profile/account")}

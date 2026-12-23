@@ -79,12 +79,20 @@ export function groupByDay<T extends { start_time: string }>(events: T[]) {
   return groups;
 }
 
-type EventSchedule = { start_time: string; end_time?: string };
+type EventSchedule = {
+  start_time: string;
+  end_time?: string;
+  archiveAt?: string;
+  status?: "published" | "passed";
+};
 export type EventPhase = "upcoming" | "passed" | "archived";
 
 export function eventPhase(event: EventSchedule, now: number): EventPhase {
   const end = new Date(event.end_time || event.start_time).getTime();
-  if (!Number.isFinite(end) || now < end) return "upcoming";
+  if (event.archiveAt && Date.parse(event.archiveAt) <= now) return "archived";
+  if (!Number.isFinite(end) || (now < end && event.status !== "passed"))
+    return "upcoming";
+  if (event.archiveAt) return "passed";
   const localEnd = new TZDate(end, EVENT_TIME_ZONE);
   const archiveAt = new TZDate(
     localEnd.getFullYear(),

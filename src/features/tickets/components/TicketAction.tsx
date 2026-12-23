@@ -7,9 +7,11 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from "@/components/ui/Drawer";
+import { recordEngagement } from "@/features/events/api/event-engagement";
 import { priceLabel } from "@/lib/dates";
 
 type Props = {
+  eventId: string;
   title: string;
   price: number;
   ageInfo?: string;
@@ -20,6 +22,7 @@ type Props = {
   preview: boolean;
 };
 export function TicketAction({
+  eventId,
   title,
   price,
   ageInfo,
@@ -54,6 +57,11 @@ export function TicketAction({
           {external ? (
             <a
               href={link}
+              onClick={() => recordEngagement(eventId, "TICKET_CLICK")}
+              onAuxClick={(event) => {
+                if (event.button === 1)
+                  recordEngagement(eventId, "TICKET_CLICK");
+              }}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground"

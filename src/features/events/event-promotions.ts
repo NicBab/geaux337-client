@@ -20,6 +20,8 @@ export function selectPromotedEvents(
         : promotion.placement === "category" && event.category === category;
     })
     .sort((a, b) => a.id.localeCompare(b.id));
+  // Keep the existing two large-card slots and rotate eligible placements.
+  // Dates, search, city and category are already filtered before selection.
   const slots = 2;
   const offset =
     candidates.length > slots

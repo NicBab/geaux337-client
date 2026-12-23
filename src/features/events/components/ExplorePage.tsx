@@ -8,10 +8,20 @@ import LocationPicker from "./LocationPicker";
 import QuickFilters from "./QuickFilters";
 import SearchBar from "./SearchBar";
 import ViewToggle from "./ViewToggle";
+import { RefreshCw } from "lucide-react";
+import { EventFeedUnavailable } from "./EventFeedUnavailable";
 import { dateButtonLabel } from "@/lib/dates";
 
 export default function ExplorePage() {
-  const { events: catalog, now, ids, toggle, unavailable } = useEventCatalog();
+  const {
+    events: catalog,
+    now,
+    ids,
+    toggle,
+    unavailable,
+    refresh,
+    refreshing,
+  } = useEventCatalog();
   const {
     quick,
     setQuick,
@@ -46,7 +56,9 @@ export default function ExplorePage() {
         <div className="flex items-center justify-between gap-3">
           <DateSelector
             label={dateButtonLabel(quick, range.start)}
-            selected={pickedDate ?? range.start}
+            selected={
+              quick === "custom" && pickedDate ? pickedDate : range.start
+            }
             onSelectDate={selectDate}
           />
           <ViewToggle current="list" />
@@ -59,18 +71,27 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      <div className="px-5 pb-1 pt-4">
+      <div className="flex items-center justify-between gap-2 px-5 pb-1 pt-4">
         <p className="text-[13px] font-medium text-muted-foreground">
           {!unavailable
             ? `${events.length} ${events.length === 1 ? "event" : "events"}${city ? ` in ${city}` : ""}`
-            : "Event feed not connected"}
+            : "Event feed unavailable"}
         </p>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={refreshing}
+          aria-label="Refresh events"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-brand disabled:opacity-50"
+        >
+          <RefreshCw
+            className={refreshing ? "size-4 animate-spin" : "size-4"}
+          />
+        </button>
       </div>
 
       {unavailable ? (
-        <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">
-          Event data will be available when the server is connected.
-        </p>
+        <EventFeedUnavailable />
       ) : (
         <EventList
           events={events}

@@ -18,7 +18,7 @@ export default function LocationPicker({
   value: string | null;
   onChange: (value: string | null) => void;
 }) {
-  const label = value ? `${value}, LA` : "Lafayette, LA";
+  const label = value ? `${value}, LA` : "All of Acadiana";
 
   return (
     <DropdownMenu>

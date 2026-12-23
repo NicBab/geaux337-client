@@ -1,124 +1,82 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { addDays, format } from "date-fns";
-import { TZDate } from "@date-fns/tz";
-import { chicagoDay, EVENT_TIME_ZONE } from "@/lib/dates";
-import type { EventCatalog, EventRecord } from "../events.types";
-
-function isFixture(value: unknown): value is Omit<
+import { apiUrl } from "@/config/auth";
+import { mapPublicEvent, publicEventIdPattern } from "./event-record";
+import type {
+  EventCatalog,
   EventRecord,
-  "start_time" | "end_time" | "promotion"
-> & {
-  dayOffset: number;
-  hour: number;
-  duration: number;
-  image_file?: string;
-  previewPromotion?: "category" | "homepage";
-} {
-  if (typeof value !== "object" || value === null) return false;
-  const row = value as Record<string, unknown>;
-  return (
-    ["id", "title", "description", "venue_name", "city", "address"].every(
-      (key) => typeof row[key] === "string",
-    ) &&
-    typeof row.category === "string" &&
-    [
-      "music",
-      "food",
-      "festivals",
-      "family",
-      "sports",
-      "arts",
-      "nightlife",
-    ].includes(row.category) &&
-    (row.max_per_order === undefined ||
-      (typeof row.max_per_order === "number" &&
-        Number.isSafeInteger(row.max_per_order) &&
-        row.max_per_order >= 1 &&
-        row.max_per_order <= 100)) &&
-    (row.website_url === undefined || typeof row.website_url === "string") &&
-    (row.previewPromotion === undefined ||
-      row.previewPromotion === "category" ||
-      row.previewPromotion === "homepage") &&
-    (row.image_file === undefined ||
-      (typeof row.image_file === "string" &&
-        /^preview-[a-z-]+\.jpg$/.test(row.image_file))) &&
-    ["dayOffset", "hour", "duration", "price", "latitude", "longitude"].every(
-      (key) => typeof row[key] === "number" && Number.isFinite(row[key]),
-    )
-  );
+  PublicEvent,
+  PublicEventPage,
+  PublicEventDetail,
+} from "../events.types";
+
+const endpoint = apiUrl.replace(/\/+$/, "") + "/api/v1/events";
+const pageSize = 100;
+export async function getEventCatalog(): Promise<EventCatalog> {
+  const events = new Map<string, EventRecord>();
+  try {
+    // Share one deadline across pages. Never cache a publication/moderation result.
+    const signal = AbortSignal.timeout(12000);
+    for (let page = 1; ; page++) {
+      const response = await fetch(
+        endpoint +
+          "?" +
+          new URLSearchParams({
+            page: String(page),
+            pageSize: String(pageSize),
+          }),
+        { cache: "no-store", signal },
+      );
+      if (!response.ok) throw new Error("Event feed unavailable");
+      const result: PublicEventPage = await response.json();
+      if (
+        !Array.isArray(result.events) ||
+        !Number.isSafeInteger(result.total) ||
+        result.total < 0 ||
+        result.page !== page ||
+        result.pageSize !== pageSize ||
+        result.events.length > pageSize
+      ) {
+        throw new Error("Invalid event page");
+      }
+      for (const row of result.events) events.set(row.id, mapPublicEvent(row));
+      if (page * pageSize >= result.total || result.events.length < pageSize)
+        break;
+    }
+    return {
+      generatedAt: Date.now(),
+      events: [...events.values()].sort(
+        (a, b) =>
+          a.start_time.localeCompare(b.start_time) || a.id.localeCompare(b.id),
+      ),
+      preview: false,
+      unavailable: false,
+    };
+  } catch {
+    // No preview fallback or stale catalog when the API fails.
+    return {
+      generatedAt: Date.now(),
+      events: [],
+      preview: false,
+      unavailable: true,
+    };
+  }
 }
 
-export async function getEventCatalog(): Promise<EventCatalog> {
-  const generatedAt = Date.now();
-  // Never read or serve development fixtures in production.
-  if (process.env.NODE_ENV !== "development")
-    return { generatedAt, events: [], preview: false, unavailable: true };
+export async function getPublicEvent(id: string): Promise<PublicEventDetail> {
+  if (!publicEventIdPattern.test(id)) return { status: "not-found" };
   try {
-    const fixturePath = path.join(
-      process.cwd(),
-      "dev",
-      "fixtures",
-      "events.json",
-    );
-    const rows: unknown = JSON.parse(await readFile(fixturePath, "utf8"));
-    if (!Array.isArray(rows) || !rows.every(isFixture))
-      throw new Error("Invalid development catalog");
-    const now = new TZDate(generatedAt, EVENT_TIME_ZONE);
-    const previewDay = addDays(chicagoDay(now), now.getHours() < 3 ? -1 : 0);
-    const events = (
-      await Promise.all(
-        rows.map(
-          async ({
-            dayOffset,
-            hour,
-            duration,
-            image_file,
-            previewPromotion,
-            ...event
-          }) => {
-            const start = new TZDate(
-              addDays(previewDay, dayOffset).getTime(),
-              EVENT_TIME_ZONE,
-            );
-            start.setHours(hour, 0, 0, 0);
-            const image = image_file
-              ? await readFile(
-                  path.join(
-                    process.cwd(),
-                    "dev",
-                    "fixtures",
-                    "images",
-                    image_file,
-                  ),
-                )
-              : null;
-            const end = new Date(start.getTime() + duration * 3600000);
-            return {
-              ...event,
-              promotion: previewPromotion
-                ? {
-                    placement: previewPromotion,
-                    startsAt: new Date(
-                      end.getTime() - 24 * 3600000,
-                    ).toISOString(),
-                    endsAt: end.toISOString(),
-                  }
-                : undefined,
-              id: `${event.id}-${format(start, "yyyy-MM-dd")}`,
-              image_url: image
-                ? `data:image/jpeg;base64,${image.toString("base64")}`
-                : event.image_url,
-              start_time: start.toISOString(),
-              end_time: end.toISOString(),
-            };
-          },
-        ),
-      )
-    ).sort((a, b) => a.start_time.localeCompare(b.start_time));
-    return { events, generatedAt, preview: true, unavailable: false };
+    const response = await fetch(endpoint + "/" + encodeURIComponent(id), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    });
+    if (response.status === 404) return { status: "not-found" };
+    if (!response.ok) throw new Error("Event unavailable");
+    const result: { event: PublicEvent } = await response.json();
+    const event = mapPublicEvent(result.event);
+    if (event.id.toLowerCase() !== id.toLowerCase())
+      throw new Error("Invalid event identity");
+    return { status: "available", event };
   } catch {
-    return { generatedAt, events: [], preview: true, unavailable: true };
+    return { status: "unavailable" };
   }
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { eventPhase } from "@/lib/dates";
 import { useRouter } from "next/navigation";
 import type { EventRecord } from "../events.types";
+import { useEventEngagement } from "../hooks/useEventEngagement";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 import {
   ArrowLeft,
@@ -22,16 +23,17 @@ import { formatLongDay, formatTime, priceLabel } from "@/lib/dates";
 import { cn } from "@/lib/class-names";
 
 export default function EventDetail({
-  event: requestedEvent,
+  event,
   children,
 }: {
   event: EventRecord;
   children?: ReactNode;
 }) {
   const router = useRouter();
-  const { events, ids, toggle, now } = useEventCatalog();
-  const event = events.find((row) => row.id === requestedEvent.id);
-  if (!event)
+  const { ids, toggle, now } = useEventCatalog();
+  const phase = eventPhase(event, now);
+  useEventEngagement(event.id, phase !== "archived");
+  if (phase === "archived")
     return (
       <div className="px-8 py-20 text-center">
         <p className="text-[17px] font-semibold">
@@ -49,14 +51,16 @@ export default function EventDetail({
       </div>
     );
   const website = businessWebsiteUrl(event.website_url);
-  const passed = eventPhase(event, now) === "passed";
+  const passed = phase === "passed";
   const style = categoryStyle(event.category);
   const free = Number(event.price) <= 0;
   const address = [event.address, `${event.city}, LA`]
     .filter(Boolean)
     .join(", ");
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${event.venue_name} ${address}`,
+    event.latitude !== null && event.longitude !== null
+      ? `${event.latitude},${event.longitude}`
+      : `${event.venue_name} ${address}`,
   )}`;
 
   return (
