@@ -3,15 +3,6 @@ import type { EventRecord, PublicEvent } from "../events.types";
 
 export const publicEventIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const categories = {
-  MUSIC: "music",
-  FOOD: "food",
-  FESTIVALS: "festivals",
-  FAMILY: "family",
-  SPORTS: "sports",
-  ARTS: "arts",
-  NIGHTLIFE: "nightlife",
-} as const;
 
 export function mapPublicEvent(row: PublicEvent): EventRecord {
   const starts = Date.parse(row.startsAt);
@@ -19,7 +10,9 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
   const archive = Date.parse(row.archiveAt);
   if (
     !publicEventIdPattern.test(row.id) ||
-    !Object.hasOwn(categories, row.category) ||
+    typeof row.category !== "string" ||
+    !/^[A-Z0-9]+(?:_[A-Z0-9]+)*$/.test(row.category) ||
+    row.category === "ALL" ||
     !["PUBLISHED", "PASSED"].includes(row.status) ||
     !["NONE", "EXTERNAL"].includes(row.ticketMode) ||
     ![
@@ -73,7 +66,9 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
     id: row.id,
     title: row.title,
     description: row.description,
-    category: categories[row.category],
+    category: row.category.toLowerCase(),
+    categoryLabel:
+      typeof row.categoryLabel === "string" ? row.categoryLabel : undefined,
     status: row.status === "PASSED" ? "passed" : "published",
     start_time: row.startsAt,
     end_time: row.endsAt,

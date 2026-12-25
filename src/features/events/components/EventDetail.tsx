@@ -97,7 +97,7 @@ export default function EventDetail({
             style.text,
           )}
         >
-          {categoryLabel(event.category)}
+          {categoryLabel(event.category, event.categoryLabel)}
           {passed && (
             <span className="ml-2 rounded-full bg-muted px-2 py-1 text-muted-foreground">
               Passed

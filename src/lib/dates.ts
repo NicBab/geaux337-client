@@ -18,6 +18,8 @@ export const chicagoDay = (value: DateValue = new Date()) =>
   startOfDay(new TZDate(new Date(value).getTime(), EVENT_TIME_ZONE));
 export function rangeForQuick(quick: string, now = new Date()) {
   const today = chicagoDay(now);
+  if (quick === "all" || quick === "")
+    return { start: today, end: addDays(today, 14) };
   if (quick === "tonight") {
     const start = new TZDate(today.getTime(), EVENT_TIME_ZONE);
     start.setHours(18, 0, 0, 0);
@@ -32,7 +34,7 @@ export function rangeForQuick(quick: string, now = new Date()) {
   }
   return { start: today, end: addDays(today, 1) };
 }
-export function rangeForDate(date: Date) {
+export function rangeForDate(date: Date, lastDate = date) {
   // Calendar input represents the chosen civil date, not an instant.
   const start = new TZDate(
     date.getFullYear(),
@@ -40,7 +42,13 @@ export function rangeForDate(date: Date) {
     date.getDate(),
     EVENT_TIME_ZONE,
   );
-  return { start, end: addDays(start, 1) };
+  const last = new TZDate(
+    lastDate.getFullYear(),
+    lastDate.getMonth(),
+    lastDate.getDate(),
+    EVENT_TIME_ZONE,
+  );
+  return { start, end: addDays(last, 1) };
 }
 export const formatTime = (value: DateValue) => timeFmt.format(new Date(value));
 export const formatMonthDay = (value: DateValue) =>
@@ -51,7 +59,14 @@ export const formatLongDay = (value: DateValue) =>
   longDayFmt.format(new Date(value));
 export const formatWeekday = (value: DateValue) =>
   weekdayFmt.format(new Date(value));
-export function dateButtonLabel(quick: string, rangeStart: Date) {
+export function dateButtonLabel(quick: string, rangeStart: Date, end?: Date) {
+  if (quick === "all" || quick === "") return "Choose a date";
+  if (
+    quick === "custom" &&
+    end &&
+    rangeStart.getTime() !== addDays(end, -1).getTime()
+  )
+    return `${formatMonthDay(rangeStart)} – ${formatMonthDay(addDays(end, -1))}`;
   if (quick === "weekend") return "This weekend";
   if (quick === "today") return `Today, ${formatMonthDay(rangeStart)}`;
   if (quick === "tonight") return `Tonight, ${formatMonthDay(rangeStart)}`;

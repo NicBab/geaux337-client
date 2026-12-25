@@ -35,7 +35,7 @@ export function PromotedEventCard({
               Promoted
             </span>
             <span className={categoryStyle(event.category).text}>
-              {categoryLabel(event.category)}
+              {categoryLabel(event.category, event.categoryLabel)}
             </span>
           </p>
           <h3 className="mt-2 text-xl font-semibold leading-tight tracking-tight">

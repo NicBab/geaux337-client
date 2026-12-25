@@ -1,23 +1,21 @@
 "use client";
-import type { CategoryFilter } from "../events.types";
-import { CATEGORIES, BRAND_STYLE, categoryStyle } from "../event-categories";
+import type { CategoryFilter, CategoryOption } from "../events.types";
+import { BRAND_STYLE, categoryStyle } from "../event-categories";
 import { cn } from "@/lib/class-names";
 
-const TABS: { id: CategoryFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  ...CATEGORIES.map(({ id, label }) => ({ id, label })),
-];
-
 export default function CategoryTabs({
+  categories,
   value,
   onSelect,
 }: {
+  categories: CategoryOption[];
   value: CategoryFilter;
   onSelect: (value: CategoryFilter) => void;
 }) {
+  const tabs = [{ id: "all", label: "All" }, ...categories];
   return (
     <div className="-mx-5 flex gap-[22px] overflow-x-auto border-b border-border/70 px-5 no-scrollbar">
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = value === tab.id;
         const style = tab.id === "all" ? BRAND_STYLE : categoryStyle(tab.id);
         return (

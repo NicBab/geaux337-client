@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 import { useNearbyEvents } from "../hooks/useNearbyEvents";
 import { useEventFilters } from "../hooks/useEventFilters";
+import { CategorySelect } from "./CategorySelect";
 import DateSelector from "./DateSelector";
 import MapEventCard from "./MapEventCard";
 import QuickFilters from "./QuickFilters";
@@ -20,6 +21,7 @@ const MapView = dynamic(() => import("./MapView"), {
 export default function MapPage() {
   const {
     events: catalog,
+    categories,
     now,
     preview,
     unavailable,
@@ -30,8 +32,11 @@ export default function MapPage() {
     quick,
     setQuick,
     pickedDate,
+    pickedEndDate,
     selectDate,
     range,
+    category,
+    setCategory,
     filtered: events,
   } = useEventFilters(catalog, now);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -62,16 +67,34 @@ export default function MapPage() {
         <div className="pointer-events-auto rounded-[22px] border border-border/70 bg-background/95 p-2.5 shadow-[0_10px_30px_-14px_rgba(16,12,8,0.35)] backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
             <DateSelector
-              label={dateButtonLabel(quick, range.start)}
+              label={dateButtonLabel(quick, range.start, range.end)}
               selected={
-                quick === "custom" && pickedDate ? pickedDate : range.start
+                quick === "all"
+                  ? undefined
+                  : quick === "custom" && pickedDate
+                    ? pickedDate
+                    : range.start
               }
-              onSelectDate={(date) => {
-                selectDate(date);
+              endDate={
+                quick === "custom" ? (pickedEndDate ?? undefined) : undefined
+              }
+              onClear={() => setQuick("all")}
+              onSelectDate={(date, end) => {
+                selectDate(date, end);
                 setSelectedId(null);
               }}
             />
             <ViewToggle current="map" />
+          </div>
+          <div className="mt-2">
+            <CategorySelect
+              categories={categories}
+              value={category}
+              onSelect={(value) => {
+                setCategory(value);
+                setSelectedId(null);
+              }}
+            />
           </div>
           <div className="mt-2">
             <QuickFilters

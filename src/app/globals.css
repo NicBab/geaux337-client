@@ -72,19 +72,19 @@
     --destructive-foreground: 0 0% 100%;
     --border: 40 18% 88%;
     --input: 40 18% 88%;
-    --ring: 262 83% 56%;
+    --ring: 359.52 73.96% 33.34%;
 
     /* Brand accent + supporting hues */
-    --brand: 262 83% 56%;
-    --brand-soft: 262 90% 96%;
-    --primary: 262 83% 56%;
+    --brand: 359.52 73.96% 33.34%;
+    --brand-soft: 0 60% 95%;
+    --primary: 359.52 73.96% 33.34%;
     --primary-foreground: 0 0% 100%;
     --canvas: 42 20% 91%;
     --ember: 12 64% 53%;
     --bayou: 155 42% 30%;
 
     /* Category accents */
-    --cat-music: 262 78% 50%;
+    --cat-music: 359 72% 42%;
     --cat-food: 22 88% 42%;
     --cat-festivals: 38 92% 34%;
     --cat-family: 173 78% 28%;
@@ -100,45 +100,45 @@
     --chart-5: 27 87% 67%;
     --sidebar-background: 40 20% 97%;
     --sidebar-foreground: 30 10% 20%;
-    --sidebar-primary: 262 83% 56%;
+    --sidebar-primary: 359.52 73.96% 33.34%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 40 16% 94%;
     --sidebar-accent-foreground: 30 12% 10%;
     --sidebar-border: 38 15% 89%;
-    --sidebar-ring: 262 83% 56%;
+    --sidebar-ring: 359.52 73.96% 33.34%;
   }
 
   .dark {
     color-scheme: dark;
 
-    /* Rich charcoal with subtle surface contrast */
-    --background: 240 6% 8%;
-    --foreground: 40 25% 94%;
-    --card: 240 5% 12%;
-    --card-foreground: 40 25% 94%;
-    --popover: 240 5% 13%;
-    --popover-foreground: 40 25% 94%;
-    --secondary: 240 5% 16%;
-    --secondary-foreground: 40 25% 94%;
-    --muted: 240 5% 15%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 5% 17%;
-    --accent-foreground: 40 25% 94%;
+    /* Match the website’s Acadiana navy and gold palette. */
+    --background: 221.49 49.44% 9.31%;
+    --foreground: 40.28 56.75% 94.94%;
+    --card: 220.83 26.86% 13.01%;
+    --card-foreground: 40.28 56.75% 94.94%;
+    --popover: 220.83 26.86% 13.01%;
+    --popover-foreground: 40.28 56.75% 94.94%;
+    --secondary: 220.93 27.42% 18.77%;
+    --secondary-foreground: 40.28 56.75% 94.94%;
+    --muted: 220.93 27.42% 18.77%;
+    --muted-foreground: 220.37 8.19% 65.54%;
+    --accent: 220.93 27.42% 18.77%;
+    --accent-foreground: 40.28 56.75% 94.94%;
     --destructive: 0 70% 60%;
-    --destructive-foreground: 240 6% 8%;
-    --border: 240 6% 19%;
-    --input: 240 6% 22%;
-    --ring: 258 92% 76%;
+    --destructive-foreground: 221.49 49.44% 9.31%;
+    --border: 220.94 26.37% 23.04%;
+    --input: 220.94 26.37% 23.04%;
+    --ring: 43.54 94.02% 58.2%;
 
-    --brand: 258 92% 76%;
-    --brand-soft: 262 45% 20%;
-    --primary: 262 80% 54%;
-    --primary-foreground: 0 0% 100%;
-    --canvas: 240 8% 5%;
+    --brand: 43.54 94.02% 58.2%;
+    --brand-soft: 43 35% 19%;
+    --primary: 43.54 94.02% 58.2%;
+    --primary-foreground: 221.91 56.32% 10.62%;
+    --canvas: 222.82 63.61% 6.76%;
     --ember: 12 80% 62%;
     --bayou: 155 50% 58%;
 
-    --cat-music: 258 92% 76%;
+    --cat-music: 0 80% 72%;
     --cat-food: 25 95% 65%;
     --cat-festivals: 45 93% 62%;
     --cat-family: 173 65% 58%;
@@ -146,14 +146,51 @@
     --cat-arts: 239 84% 76%;
     --cat-nightlife: 330 85% 70%;
 
-    --sidebar-background: 240 6% 10%;
-    --sidebar-foreground: 40 25% 94%;
-    --sidebar-primary: 262 82% 57%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 5% 16%;
-    --sidebar-accent-foreground: 40 25% 94%;
-    --sidebar-border: 240 6% 19%;
-    --sidebar-ring: 258 92% 76%;
+    --sidebar-background: 221.49 49.44% 9.31%;
+    --sidebar-foreground: 40.28 56.75% 94.94%;
+    --sidebar-primary: 43.54 94.02% 58.2%;
+    --sidebar-primary-foreground: 221.91 56.32% 10.62%;
+    --sidebar-accent: 220.93 27.42% 18.77%;
+    --sidebar-accent-foreground: 40.28 56.75% 94.94%;
+    --sidebar-border: 220.94 26.37% 23.04%;
+    --sidebar-ring: 43.54 94.02% 58.2%;
+  }
+  :root[data-accent="red"] {
+    --brand: 359.52 73.96% 33.34%;
+    --brand-soft: 0 60% 95%;
+    --primary: 359.52 73.96% 33.34%;
+    --primary-foreground: 0 0% 100%;
+    --ring: var(--brand);
+  }
+  :root.dark[data-accent="red"] {
+    --brand: 0 82% 73%;
+    --brand-soft: 0 40% 20%;
+    --primary: 0 68% 41%;
+    --primary-foreground: 0 0% 100%;
+  }
+  :root[data-accent="gold"] {
+    --brand: 39 96% 29%;
+    --brand-soft: 43 90% 93%;
+    --primary: 43.54 94.02% 58.2%;
+    --primary-foreground: 221.91 56.32% 10.62%;
+    --ring: var(--brand);
+  }
+  :root.dark[data-accent="gold"] {
+    --brand: 43.54 94.02% 58.2%;
+    --brand-soft: 43 35% 19%;
+  }
+  :root[data-accent="teal"] {
+    --brand: 174 70% 26%;
+    --brand-soft: 174 50% 94%;
+    --primary: 174 70% 26%;
+    --primary-foreground: 0 0% 100%;
+    --ring: var(--brand);
+  }
+  :root.dark[data-accent="teal"] {
+    --brand: 173 65% 62%;
+    --brand-soft: 173 38% 18%;
+    --primary: 173 65% 62%;
+    --primary-foreground: 221.91 56.32% 10.62%;
   }
 }
 

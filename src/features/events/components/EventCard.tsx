@@ -38,7 +38,9 @@ export default function EventCard({
         </div>
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-            <span className={style.text}>{categoryLabel(event.category)}</span>
+            <span className={style.text}>
+              {categoryLabel(event.category, event.categoryLabel)}
+            </span>
             <span className="text-foreground/25">·</span>
             <span>{formatTime(event.start_time)}</span>
           </p>

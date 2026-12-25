@@ -1,8 +1,8 @@
-export type EventCategory =
-  "music" | "food" | "festivals" | "family" | "sports" | "arts" | "nightlife";
+export type EventCategory = string;
+export type CategoryOption = { id: string; label: string };
 export type CategoryFilter = EventCategory | "all";
 export type QuickFilter =
-  "today" | "tonight" | "tomorrow" | "weekend" | "custom";
+  "all" | "today" | "tonight" | "tomorrow" | "weekend" | "custom";
 export type EventPromotion = {
   placement: "category" | "homepage";
   startsAt: string;
@@ -14,6 +14,7 @@ export type EventRecord = {
   title: string;
   description: string;
   category: EventCategory;
+  categoryLabel?: string;
   start_time: string;
   end_time?: string;
   archiveAt?: string;
@@ -37,6 +38,7 @@ export type EventRecord = {
   remaining?: number;
 };
 export type EventCatalog = {
+  categories: CategoryOption[];
   events: EventRecord[];
   generatedAt: number;
   preview: boolean;
@@ -55,7 +57,8 @@ export type PublicEvent = {
   hostName: string;
   title: string;
   description: string;
-  category: Uppercase<EventCategory>;
+  category: string;
+  categoryLabel?: string;
   status: "PUBLISHED" | "PASSED";
   startsAt: string;
   endsAt: string;

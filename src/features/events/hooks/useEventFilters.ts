@@ -4,17 +4,18 @@ import { eventPhase, rangeForDate, rangeForQuick } from "@/lib/dates";
 import type { CategoryFilter, QuickFilter, EventRecord } from "../events.types";
 
 export function useEventFilters(events: EventRecord[], now: number) {
-  const [quick, setQuick] = useState<QuickFilter>("today");
+  const [quick, setQuick] = useState<QuickFilter>("all");
   const [pickedDate, setPickedDate] = useState<Date | null>(null);
+  const [pickedEndDate, setPickedEndDate] = useState<Date | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [city, setCity] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const range = useMemo(
     () =>
       quick === "custom" && pickedDate
-        ? rangeForDate(pickedDate)
+        ? rangeForDate(pickedDate, pickedEndDate ?? pickedDate)
         : rangeForQuick(quick, new Date(now)),
-    [quick, pickedDate, now],
+    [quick, pickedDate, pickedEndDate, now],
   );
   const filtered = useMemo(
     () =>
@@ -25,11 +26,12 @@ export function useEventFilters(events: EventRecord[], now: number) {
           starts < range.end && (starts >= range.start || ends > range.start);
         // The Today feed retains completed previous-day events through their Central 3 AM cutoff.
         const inGracePeriod =
-          quick === "today" &&
+          (quick === "today" || quick === "all") &&
           starts < range.start &&
           eventPhase(event, now) === "passed";
         const term = search.trim().toLowerCase();
         return (
+          eventPhase(event, now) !== "archived" &&
           (inRange || inGracePeriod) &&
           (category === "all" || event.category === category) &&
           (!city || event.city.toLowerCase() === city.toLowerCase()) &&
@@ -45,14 +47,16 @@ export function useEventFilters(events: EventRecord[], now: number) {
       }),
     [events, range, quick, now, category, city, search],
   );
-  function selectDate(date: Date) {
+  function selectDate(date: Date, end = date) {
     setPickedDate(date);
+    setPickedEndDate(end);
     setQuick("custom");
   }
   return {
     quick,
     setQuick,
     pickedDate,
+    pickedEndDate,
     selectDate,
     category,
     setCategory,

@@ -30,7 +30,7 @@ export default function QuickFilters({
           <button
             key={filter.id}
             type="button"
-            onClick={() => onSelect(filter.id)}
+            onClick={() => onSelect(active ? "all" : filter.id)}
             aria-pressed={active}
             className={cn(
               "h-9 shrink-0 rounded-full px-4 text-[13px] font-medium transition-all duration-200",

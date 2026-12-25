@@ -2,6 +2,7 @@ import "server-only";
 import { apiUrl } from "@/config/auth";
 import { mapPublicEvent, publicEventIdPattern } from "./event-record";
 import type {
+  CategoryOption,
   EventCatalog,
   EventRecord,
   PublicEvent,
@@ -16,6 +17,24 @@ export async function getEventCatalog(): Promise<EventCatalog> {
   try {
     // Share one deadline across pages. Never cache a publication/moderation result.
     const signal = AbortSignal.timeout(12000);
+    const categoriesResponse = await fetch(endpoint + "/categories", {
+      cache: "no-store",
+      signal,
+    });
+    if (!categoriesResponse.ok) throw new Error("Categories unavailable");
+    const { categories }: { categories: CategoryOption[] } =
+      await categoriesResponse.json();
+    if (
+      !Array.isArray(categories) ||
+      !categories.every(
+        (c) =>
+          typeof c.id === "string" &&
+          /^[A-Z0-9]+(?:_[A-Z0-9]+)*$/.test(c.id) &&
+          c.id !== "ALL" &&
+          typeof c.label === "string",
+      )
+    )
+      throw new Error("Invalid categories");
     for (let page = 1; ; page++) {
       const response = await fetch(
         endpoint +
@@ -44,6 +63,10 @@ export async function getEventCatalog(): Promise<EventCatalog> {
     }
     return {
       generatedAt: Date.now(),
+      categories: categories.map((c) => ({
+        id: c.id.toLowerCase(),
+        label: c.label,
+      })),
       events: [...events.values()].sort(
         (a, b) =>
           a.start_time.localeCompare(b.start_time) || a.id.localeCompare(b.id),
@@ -55,6 +78,7 @@ export async function getEventCatalog(): Promise<EventCatalog> {
     // No preview fallback or stale catalog when the API fails.
     return {
       generatedAt: Date.now(),
+      categories: [],
       events: [],
       preview: false,
       unavailable: true,

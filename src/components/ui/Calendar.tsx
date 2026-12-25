@@ -6,7 +6,7 @@ export function Calendar({
   onSelect,
   today,
 }: {
-  selected: Date;
+  selected?: Date;
   onSelect: (date: Date) => void;
   today: Date;
 }) {
@@ -15,7 +15,7 @@ export function Calendar({
       mode="single"
       required
       selected={selected}
-      defaultMonth={selected}
+      defaultMonth={selected ?? today}
       today={today}
       disabled={{ before: today }}
       onSelect={onSelect}

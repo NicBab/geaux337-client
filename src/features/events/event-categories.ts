@@ -1,22 +1,28 @@
 import type { EventCategory } from "./events.types";
 
-export const CATEGORIES: { id: EventCategory; label: string; long: string }[] =
-  [
-    { id: "music", label: "Music", long: "Music" },
-    { id: "food", label: "Food", long: "Food & Drink" },
-    { id: "festivals", label: "Festivals", long: "Festivals" },
-    { id: "family", label: "Family", long: "Family" },
-    { id: "sports", label: "Sports", long: "Sports" },
-    { id: "arts", label: "Arts", long: "Arts & Culture" },
-    { id: "nightlife", label: "Nightlife", long: "Nightlife" },
-  ];
+export const CATEGORIES = [
+  { id: "music", label: "Music", long: "Music" },
+  { id: "food", label: "Food", long: "Food & Drink" },
+  { id: "festivals", label: "Festivals", long: "Festivals" },
+  { id: "family", label: "Family", long: "Family" },
+  { id: "sports", label: "Sports", long: "Sports" },
+  { id: "arts", label: "Arts", long: "Arts & Culture" },
+  { id: "nightlife", label: "Nightlife", long: "Nightlife" },
+];
 
-export function categoryLabel(id: string) {
-  return CATEGORIES.find((c) => c.id === id)?.long ?? "Event";
+export function categoryLabel(id: string, label?: string) {
+  return (
+    label ??
+    CATEGORIES.find((c) => c.id === id)?.long ??
+    id.replaceAll("_", " ")
+  );
 }
 
 // Literal Tailwind classes per category so the build keeps them.
-const CATEGORY_STYLES = {
+const CATEGORY_STYLES: Record<
+  string,
+  { text: string; bg: string; soft: string }
+> = {
   music: {
     text: "text-cat-music",
     bg: "bg-cat-music",
@@ -49,7 +55,7 @@ const CATEGORY_STYLES = {
 const BRAND_STYLE = { text: "text-brand", bg: "bg-brand", soft: "bg-brand/10" };
 
 export function categoryStyle(id: EventCategory) {
-  return CATEGORY_STYLES[id] ?? BRAND_STYLE;
+  return Object.hasOwn(CATEGORY_STYLES, id) ? CATEGORY_STYLES[id] : BRAND_STYLE;
 }
 
 export { BRAND_STYLE };
