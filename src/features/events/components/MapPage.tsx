@@ -65,36 +65,38 @@ export default function MapPage() {
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-4 pt-4">
         <div className="pointer-events-auto rounded-[22px] border border-border/70 bg-background/95 p-2.5 shadow-[0_10px_30px_-14px_rgba(16,12,8,0.35)] backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-2">
-            <DateSelector
-              label={dateButtonLabel(quick, range.start, range.end)}
-              selected={
-                quick === "all"
-                  ? undefined
-                  : quick === "custom" && pickedDate
-                    ? pickedDate
-                    : range.start
-              }
-              endDate={
-                quick === "custom" ? (pickedEndDate ?? undefined) : undefined
-              }
-              onClear={() => setQuick("all")}
-              onSelectDate={(date, end) => {
-                selectDate(date, end);
-                setSelectedId(null);
-              }}
-            />
-            <ViewToggle current="map" />
-          </div>
-          <div className="mt-2">
-            <CategorySelect
-              categories={categories}
-              value={category}
-              onSelect={(value) => {
-                setCategory(value);
-                setSelectedId(null);
-              }}
-            />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="grid min-w-0 flex-1 basis-[280px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2">
+              <DateSelector
+                label={dateButtonLabel(quick, range.start, range.end)}
+                selected={
+                  quick === "all"
+                    ? undefined
+                    : quick === "custom" && pickedDate
+                      ? pickedDate
+                      : range.start
+                }
+                endDate={
+                  quick === "custom" ? (pickedEndDate ?? undefined) : undefined
+                }
+                onClear={() => setQuick("all")}
+                onSelectDate={(date, end) => {
+                  selectDate(date, end);
+                  setSelectedId(null);
+                }}
+              />
+              <CategorySelect
+                categories={categories}
+                value={category}
+                onSelect={(value) => {
+                  setCategory(value);
+                  setSelectedId(null);
+                }}
+              />
+            </div>
+            <div className="shrink-0">
+              <ViewToggle current="map" />
+            </div>
           </div>
           <div className="mt-2">
             <QuickFilters

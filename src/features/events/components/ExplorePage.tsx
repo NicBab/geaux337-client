@@ -62,30 +62,32 @@ export default function ExplorePage() {
       </header>
 
       <div className="px-5 pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <DateSelector
-            label={dateButtonLabel(quick, range.start, range.end)}
-            selected={
-              quick === "all"
-                ? undefined
-                : quick === "custom" && pickedDate
-                  ? pickedDate
-                  : range.start
-            }
-            endDate={
-              quick === "custom" ? (pickedEndDate ?? undefined) : undefined
-            }
-            onClear={() => setQuick("all")}
-            onSelectDate={selectDate}
-          />
-          <ViewToggle current="list" />
-        </div>
-        <div className="mt-3">
-          <CategorySelect
-            categories={categories}
-            value={category}
-            onSelect={setCategory}
-          />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="grid min-w-0 flex-1 basis-[280px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2">
+            <DateSelector
+              label={dateButtonLabel(quick, range.start, range.end)}
+              selected={
+                quick === "all"
+                  ? undefined
+                  : quick === "custom" && pickedDate
+                    ? pickedDate
+                    : range.start
+              }
+              endDate={
+                quick === "custom" ? (pickedEndDate ?? undefined) : undefined
+              }
+              onClear={() => setQuick("all")}
+              onSelectDate={selectDate}
+            />
+            <CategorySelect
+              categories={categories}
+              value={category}
+              onSelect={setCategory}
+            />
+          </div>
+          <div className="shrink-0">
+            <ViewToggle current="list" />
+          </div>
         </div>
         <div className="mt-3">
           <QuickFilters value={quick} onSelect={setQuick} />

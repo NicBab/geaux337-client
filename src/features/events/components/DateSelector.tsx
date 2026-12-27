@@ -41,17 +41,18 @@ export default function DateSelector({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex min-w-0 h-11 items-center gap-2 rounded-full border border-border bg-card pl-3.5 pr-3 text-foreground shadow-[0_1px_2px_rgba(16,12,8,0.04)] transition-colors hover:border-brand/40 active:bg-muted"
+          title={label}
+          className="flex h-11 w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-card pl-2.5 pr-2 text-foreground shadow-[0_1px_2px_rgba(16,12,8,0.04)] transition-colors hover:border-brand/40 active:bg-muted"
         >
           <CalendarDays
-            className="h-[17px] w-[17px] text-brand"
+            className="h-[17px] w-[17px] shrink-0 text-brand"
             strokeWidth={2.1}
           />
-          <span className="truncate text-[14px] font-semibold tracking-[-0.01em]">
+          <span className="min-w-0 flex-1 truncate text-left text-[12px] font-semibold tracking-[-0.01em]">
             {label}
           </span>
           <ChevronDown
-            className="h-4 w-4 text-foreground/35"
+            className="h-4 w-4 shrink-0 text-foreground/35"
             strokeWidth={2.4}
           />
         </button>

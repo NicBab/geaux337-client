@@ -10,6 +10,28 @@ export const CATEGORIES = [
   { id: "nightlife", label: "Nightlife", long: "Nightlife" },
 ];
 
+// Pill-specific colors remain vivid in both themes without changing event-card accents.
+const PILL_COLORS = [
+  { fill: "#ff4949", selected: "#a81414" }, // Red
+  { fill: "#ff8a00", selected: "#a24b00" }, // Orange
+  { fill: "#ffd500", selected: "#826100" }, // Yellow
+  { fill: "#22d65d", selected: "#13682e" }, // Green
+  { fill: "#38a0ff", selected: "#075bb5" }, // Blue
+  { fill: "#838bff", selected: "#3736a5" }, // Indigo
+  { fill: "#cb68ff", selected: "#7420b4" }, // Violet
+] as const;
+
+export function categoryPillColor(id: EventCategory) {
+  if (id === "all") return { fill: "#e3e7ee", selected: "#334155" };
+  const index = CATEGORIES.findIndex((category) => category.id === id);
+  // Custom categories pick a stable rainbow hue, independent of feed ordering.
+  const fallback = Array.from(id).reduce(
+    (hash, char) => (hash + (char.codePointAt(0) ?? 0)) % PILL_COLORS.length,
+    0,
+  );
+  return PILL_COLORS[index >= 0 ? index : fallback];
+}
+
 export function categoryLabel(id: string, label?: string) {
   return (
     label ??
