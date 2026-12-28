@@ -121,3 +121,56 @@ export function eventPhase(event: EventSchedule, now: number): EventPhase {
   ).getTime();
   return now >= archiveAt ? "archived" : "passed";
 }
+
+type ScheduledEvent = {
+  start_time: string;
+  end_time?: string;
+  schedule?: { startsAt: string; endsAt: string }[];
+};
+export function scheduleOverlaps(
+  event: ScheduledEvent,
+  range: { start: Date; end: Date },
+) {
+  const slots = event.schedule?.length
+    ? event.schedule
+    : [
+        {
+          startsAt: event.start_time,
+          endsAt: event.end_time ?? event.start_time,
+        },
+      ];
+  return slots.some((slot) => {
+    const start = Date.parse(slot.startsAt);
+    const end = Date.parse(slot.endsAt);
+    return (
+      start < range.end.getTime() &&
+      (start >= range.start.getTime() || end > range.start.getTime())
+    );
+  });
+}
+export function scheduleDateLabel(event: ScheduledEvent) {
+  return event.schedule && event.schedule.length > 1
+    ? formatShortDay(event.schedule[0]!.startsAt) +
+        " – " +
+        formatShortDay(event.schedule.at(-1)!.startsAt)
+    : formatShortDay(event.start_time);
+}
+
+// Display-only live status: preserve the existing phase and archive rules.
+export function eventIsHappeningNow(
+  event: EventSchedule & ScheduledEvent,
+  now: number,
+) {
+  if (eventPhase(event, now) !== "upcoming") return false;
+  const slots = event.schedule?.length
+    ? event.schedule
+    : [
+        {
+          startsAt: event.start_time,
+          endsAt: event.end_time ?? event.start_time,
+        },
+      ];
+  return slots.some(
+    (slot) => Date.parse(slot.startsAt) <= now && now < Date.parse(slot.endsAt),
+  );
+}

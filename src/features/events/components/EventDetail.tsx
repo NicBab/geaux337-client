@@ -1,4 +1,5 @@
 "use client";
+import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { eventPhase } from "@/lib/dates";
@@ -19,7 +20,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { businessWebsiteUrl } from "../event-website";
 import FavoriteButton from "./FavoriteButton";
 import { categoryLabel, categoryStyle } from "../event-categories";
-import { formatLongDay, formatTime, priceLabel } from "@/lib/dates";
+import { formatLongDay, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/class-names";
 
 export default function EventDetail({
@@ -53,7 +54,6 @@ export default function EventDetail({
   const website = businessWebsiteUrl(event.website_url);
   const passed = phase === "passed";
   const style = categoryStyle(event.category);
-  const free = Number(event.price) <= 0;
   const address = [event.address, `${event.city}, LA`]
     .filter(Boolean)
     .join(", ");
@@ -93,16 +93,12 @@ export default function EventDetail({
       <div className="px-5 pt-5">
         <p
           className={cn(
-            "text-[10.5px] font-semibold uppercase tracking-[0.1em]",
+            "flex flex-wrap items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em]",
             style.text,
           )}
         >
           {categoryLabel(event.category, event.categoryLabel)}
-          {passed && (
-            <span className="ml-2 rounded-full bg-muted px-2 py-1 text-muted-foreground">
-              Passed
-            </span>
-          )}
+          <EventStatusBadge event={event} now={now} />
         </p>
         <h1 className="mt-2 text-[25px] font-semibold leading-[1.18] tracking-[-0.03em] text-foreground">
           {event.title}
@@ -115,14 +111,29 @@ export default function EventDetail({
               strokeWidth={2}
             />
             <div>
-              <p className="text-[14px] font-medium">
-                {formatLongDay(event.start_time)}
-              </p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                <Clock className="h-3.5 w-3.5" strokeWidth={2} />
-                {formatTime(event.start_time)}
-                {event.end_time ? ` – ${formatTime(event.end_time)}` : ""}
-              </p>
+              {event.schedule?.length ? (
+                event.schedule.map((slot) => (
+                  <div key={slot.startsAt} className="mb-2">
+                    <p className="text-[14px] font-medium">
+                      {formatLongDay(slot.startsAt)}
+                    </p>
+                    <p className="text-[13px] text-muted-foreground">
+                      {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <>
+                  <p className="text-[14px] font-medium">
+                    {formatLongDay(event.start_time)}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" strokeWidth={2} />
+                    {formatTime(event.start_time)}
+                    {event.end_time ? ` – ${formatTime(event.end_time)}` : ""}
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
@@ -153,14 +164,7 @@ export default function EventDetail({
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <span
-            className={cn(
-              "rounded-full px-3 py-1.5 text-[12.5px] font-semibold",
-              free ? "bg-bayou/10 text-bayou" : "bg-muted text-foreground",
-            )}
-          >
-            {priceLabel(event.price)}
-          </span>
+          <EventAdmissionBadges event={event} />
           {!passed && <TicketAvailability event={event} />}
           {event.age_info ? (
             <span className="rounded-full bg-muted px-3 py-1.5 text-[12.5px] font-medium text-foreground">

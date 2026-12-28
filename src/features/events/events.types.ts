@@ -8,7 +8,9 @@ export type EventPromotion = {
   startsAt: string;
   endsAt: string;
 };
+export type DailySchedule = { startsAt: string; endsAt: string };
 export type EventRecord = {
+  schedule?: DailySchedule[];
   promotion?: EventPromotion;
   id: string;
   title: string;
@@ -52,6 +54,7 @@ export type MappedEventRecord = EventRecord & {
 
 // The server exposes only publicly visible records, never management fields.
 export type PublicEvent = {
+  schedule?: DailySchedule[];
   promotion?: EventPromotion | null;
   id: string;
   hostName: string;

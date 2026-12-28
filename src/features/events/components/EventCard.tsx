@@ -1,4 +1,5 @@
 "use client";
+import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 import { eventPhase } from "@/lib/dates";
 import type { EventRecord } from "../events.types";
@@ -7,7 +8,7 @@ import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
 import FavoriteButton from "./FavoriteButton";
 import { categoryLabel, categoryStyle } from "../event-categories";
-import { formatTime, priceLabel } from "@/lib/dates";
+import { formatTime, scheduleDateLabel } from "@/lib/dates";
 
 export default function EventCard({
   event,
@@ -20,7 +21,6 @@ export default function EventCard({
 }) {
   const { now } = useEventCatalog();
   const passed = eventPhase(event, now) === "passed";
-  const free = Number(event.price) <= 0;
   const style = categoryStyle(event.category);
 
   return (
@@ -42,7 +42,11 @@ export default function EventCard({
               {categoryLabel(event.category, event.categoryLabel)}
             </span>
             <span className="text-foreground/25">·</span>
-            <span>{formatTime(event.start_time)}</span>
+            <span>
+              {event.schedule && event.schedule.length > 1
+                ? scheduleDateLabel(event)
+                : formatTime(event.start_time)}
+            </span>
           </p>
           <h3 className="mt-1 line-clamp-2 text-[15.5px] font-semibold leading-[1.32] tracking-[-0.012em] text-foreground">
             {event.title}
@@ -50,19 +54,10 @@ export default function EventCard({
           <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">
             {event.venue_name}
           </p>
-          {passed ? (
-            <span className="mt-1.5 inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-              Passed
-            </span>
-          ) : free ? (
-            <span className="mt-1.5 inline-flex items-center rounded-full bg-bayou/10 px-2 py-0.5 text-[11px] font-semibold text-bayou">
-              Free
-            </span>
-          ) : (
-            <p className="mt-1.5 text-[13px] font-semibold text-foreground">
-              {priceLabel(event.price)}
-            </p>
-          )}
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <EventStatusBadge event={event} now={now} />
+            <EventAdmissionBadges event={event} />
+          </div>
           {!passed && <TicketAvailability event={event} className="mt-1" />}
         </div>
       </Link>

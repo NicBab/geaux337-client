@@ -1,11 +1,12 @@
 "use client";
+import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 import { eventPhase } from "@/lib/dates";
 import type { EventRecord } from "../events.types";
 import Link from "next/link";
 import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { formatShortDay, formatTime, priceLabel } from "@/lib/dates";
+import { scheduleDateLabel, formatTime } from "@/lib/dates";
 import { X } from "lucide-react";
 
 export default function MapEventCard({
@@ -37,14 +38,20 @@ export default function MapEventCard({
         </div>
         <div className="min-w-0 flex-1 pr-6 pt-0.5">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-            {formatShortDay(event.start_time)} · {formatTime(event.start_time)}
+            {scheduleDateLabel(event)}
+            {(!event.schedule || event.schedule.length < 2) &&
+              ` · ${formatTime(event.start_time)}`}
           </p>
           <p className="mt-1 line-clamp-2 text-[14.5px] font-semibold leading-snug tracking-[-0.01em]">
             {event.title}
           </p>
           <p className="mt-1 line-clamp-1 text-[12.5px] text-muted-foreground">
-            {event.venue_name} · {passed ? "Passed" : priceLabel(event.price)}
+            {event.venue_name}
           </p>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <EventStatusBadge event={event} now={now} />
+            <EventAdmissionBadges event={event} />
+          </div>
           {!passed && <TicketAvailability event={event} className="mt-1" />}
         </div>
       </Link>

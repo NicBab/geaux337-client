@@ -35,6 +35,25 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
   ) {
     throw new Error("Invalid public event response");
   }
+  const schedule = row.schedule ?? [];
+  if (
+    !Array.isArray(schedule) ||
+    schedule.length > 31 ||
+    schedule.some(
+      (slot, i) =>
+        !slot ||
+        typeof slot.startsAt !== "string" ||
+        typeof slot.endsAt !== "string" ||
+        !Number.isFinite(Date.parse(slot.startsAt)) ||
+        !Number.isFinite(Date.parse(slot.endsAt)) ||
+        Date.parse(slot.startsAt) < starts ||
+        Date.parse(slot.endsAt) > ends ||
+        Date.parse(slot.endsAt) <= Date.parse(slot.startsAt) ||
+        (i > 0 &&
+          Date.parse(slot.startsAt) < Date.parse(schedule[i - 1]!.endsAt)),
+    )
+  )
+    throw new Error("Invalid public event schedule");
   const mapped =
     typeof row.latitude === "number" &&
     typeof row.longitude === "number" &&
@@ -70,6 +89,7 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
     categoryLabel:
       typeof row.categoryLabel === "string" ? row.categoryLabel : undefined,
     status: row.status === "PASSED" ? "passed" : "published",
+    schedule,
     start_time: row.startsAt,
     end_time: row.endsAt,
     archiveAt: row.archiveAt,

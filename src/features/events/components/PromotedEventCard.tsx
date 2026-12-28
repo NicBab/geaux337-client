@@ -1,8 +1,11 @@
 "use client";
+import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import Link from "next/link";
+import { useEventCatalog } from "../hooks/useEventCatalog";
+import { eventPhase } from "@/lib/dates";
 import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { formatShortDay, formatTime, priceLabel } from "@/lib/dates";
+import { scheduleDateLabel, formatTime } from "@/lib/dates";
 import type { EventRecord } from "../events.types";
 import { categoryLabel, categoryStyle } from "../event-categories";
 import FavoriteButton from "./FavoriteButton";
@@ -16,6 +19,8 @@ export function PromotedEventCard({
   saved: boolean;
   onToggleSaved: () => void;
 }) {
+  const { now } = useEventCatalog();
+  const passed = eventPhase(event, now) === "passed";
   return (
     <li className="relative overflow-hidden rounded-[20px] border border-border bg-card">
       <Link
@@ -42,17 +47,20 @@ export function PromotedEventCard({
             {event.title}
           </h3>
           <p className="mt-1.5 text-[13px] text-muted-foreground">
-            {formatShortDay(event.start_time)} · {formatTime(event.start_time)}
+            {scheduleDateLabel(event)}
+            {(!event.schedule || event.schedule.length < 2) &&
+              ` · ${formatTime(event.start_time)}`}
           </p>
-          <div className="mt-2 flex items-center justify-between gap-3">
+          <div className="mt-2">
             <p className="min-w-0 truncate text-[13px] text-muted-foreground">
               {event.venue_name} · {event.city}
             </p>
-            <span className="shrink-0 text-[13px] font-semibold">
-              {priceLabel(event.price)}
-            </span>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <EventStatusBadge event={event} now={now} />
+              <EventAdmissionBadges event={event} />
+            </div>
           </div>
-          <TicketAvailability event={event} className="mt-2" />
+          {!passed && <TicketAvailability event={event} className="mt-2" />}
         </div>
       </Link>
       <FavoriteButton

@@ -1,6 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
-import { eventPhase, rangeForDate, rangeForQuick } from "@/lib/dates";
+import {
+  eventPhase,
+  rangeForDate,
+  rangeForQuick,
+  scheduleOverlaps,
+} from "@/lib/dates";
 import type { CategoryFilter, QuickFilter, EventRecord } from "../events.types";
 
 export function useEventFilters(events: EventRecord[], now: number) {
@@ -21,9 +26,7 @@ export function useEventFilters(events: EventRecord[], now: number) {
     () =>
       events.filter((event) => {
         const starts = new Date(event.start_time);
-        const ends = new Date(event.end_time || event.start_time);
-        const inRange =
-          starts < range.end && (starts >= range.start || ends > range.start);
+        const inRange = scheduleOverlaps(event, range);
         // The Today feed retains completed previous-day events through their Central 3 AM cutoff.
         const inGracePeriod =
           (quick === "today" || quick === "all") &&
