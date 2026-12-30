@@ -35,13 +35,22 @@ export function EventStatusBadge({
 export function EventAdmissionBadges({ event }: { event: EventRecord }) {
   const ticketed =
     event.ticket_mode === "external" || event.ticket_mode === "native";
-  const free = event.price <= 0;
+  const free = event.price === 0;
+  const atDoor = event.ticket_mode === "at_door";
+  const unknown = event.ticket_mode === "unknown";
+  const label = atDoor
+    ? event.price === null
+      ? "Pay at door"
+      : priceLabel(event.price) + " at door"
+    : unknown && event.price !== null
+      ? priceLabel(event.price) + " · Details TBD"
+      : priceLabel(event.price);
   return (
     <>
       <span
-        className={`${pill} ${free ? "bg-bayou/10 text-bayou" : "bg-blue-500/10 text-blue-700 dark:text-blue-300"}`}
+        className={`${pill} ${free ? "bg-bayou/10 text-bayou" : event.price === null && !atDoor ? "bg-muted text-muted-foreground" : "bg-blue-500/10 text-blue-700 dark:text-blue-300"}`}
       >
-        {free ? "Free" : priceLabel(event.price)}
+        {label}
       </span>
       {ticketed && (
         <span

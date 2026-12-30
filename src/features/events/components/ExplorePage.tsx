@@ -9,7 +9,7 @@ import LocationPicker from "./LocationPicker";
 import QuickFilters from "./QuickFilters";
 import SearchBar from "./SearchBar";
 import ViewToggle from "./ViewToggle";
-import Image from "next/image";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { RefreshCw } from "lucide-react";
 import { EventFeedUnavailable } from "./EventFeedUnavailable";
 import { dateButtonLabel } from "@/lib/dates";
@@ -45,14 +45,7 @@ export default function ExplorePage() {
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/88 backdrop-blur-xl">
         <div className="px-5 pb-3 pt-4">
           <div className="flex items-center justify-between gap-3">
-            <Image
-              src="/geaux337-brand.webp"
-              width={338}
-              height={96}
-              alt="Geaux337"
-              priority
-              className="h-10 w-auto max-w-[52%] object-contain rounded-sm"
-            />
+            <BrandLogo />
             <LocationPicker value={city} onChange={setCity} />
           </div>
           <div className="mt-3">

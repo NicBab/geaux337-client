@@ -49,8 +49,8 @@ export function ProfileView({
     organizerStatus === "ACTIVE"
       ? {
           href: organizerUrl,
-          title: "View organizer dashboard",
-          description: "Manage your events",
+          title: "Manage and claim your events",
+          description: "Organizer dashboard",
         }
       : organizerStatus === "APPROVED"
         ? {
@@ -164,6 +164,18 @@ export function ProfileView({
             </Link>
           )}
         </div>
+
+        {signedIn &&
+          (organizerStatus !== "ACTIVE" ||
+            !!statusMessage ||
+            platformAdmin) && (
+            <Link
+              href="/event-claims"
+              className="mt-3 block rounded-xl border border-border p-4 text-sm font-semibold"
+            >
+              My event claims <ChevronRight className="inline h-4 w-4" />
+            </Link>
+          )}
 
         {signedIn &&
           !platformAdmin &&

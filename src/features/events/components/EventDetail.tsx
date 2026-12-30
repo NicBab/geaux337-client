@@ -1,4 +1,5 @@
 "use client";
+import { ClaimEventPanel } from "@/features/event-claims/components/ClaimEventPanel";
 import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -64,7 +65,7 @@ export default function EventDetail({
   )}`;
 
   return (
-    <div>
+    <div className="flex min-h-[calc(100dvh_-_64px_-_env(safe-area-inset-bottom,0px))] flex-col">
       <div className="relative h-[300px] w-full overflow-hidden bg-muted">
         <MediaImage
           src={event.image_detail_url ?? event.image_url}
@@ -202,6 +203,11 @@ export default function EventDetail({
         ) : null}
       </div>
 
+      {event.claimable && !passed && (
+        <div className="px-5 pb-4">
+          <ClaimEventPanel eventId={event.id} />
+        </div>
+      )}
       {passed ? <div className="h-10" /> : children}
     </div>
   );

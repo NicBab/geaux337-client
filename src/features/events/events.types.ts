@@ -10,6 +10,7 @@ export type EventPromotion = {
 };
 export type DailySchedule = { startsAt: string; endsAt: string };
 export type EventRecord = {
+  claimable?: boolean;
   schedule?: DailySchedule[];
   promotion?: EventPromotion;
   id: string;
@@ -24,7 +25,7 @@ export type EventRecord = {
   venue_name: string;
   address: string;
   city: string;
-  price: number;
+  price: number | null;
   age_info?: string;
   organizer?: string;
   image_url?: string;
@@ -34,7 +35,7 @@ export type EventRecord = {
   longitude: number | null;
   website_url?: string;
   ticket_url?: string;
-  ticket_mode?: "external" | "native" | "none";
+  ticket_mode?: "external" | "native" | "none" | "at_door" | "unknown";
   max_per_order?: number;
   capacity?: number;
   remaining?: number;
@@ -54,6 +55,7 @@ export type MappedEventRecord = EventRecord & {
 
 // The server exposes only publicly visible records, never management fields.
 export type PublicEvent = {
+  claimable?: boolean;
   schedule?: DailySchedule[];
   promotion?: EventPromotion | null;
   id: string;
@@ -76,9 +78,9 @@ export type PublicEvent = {
   websiteUrl: string | null;
   latitude: number | null;
   longitude: number | null;
-  ticketMode: "NONE" | "EXTERNAL";
+  ticketMode: "NONE" | "EXTERNAL" | "AT_DOOR" | "UNKNOWN";
   ticketUrl: string | null;
-  priceCents: number;
+  priceCents: number | null;
 };
 export type PublicEventPage = {
   events: PublicEvent[];

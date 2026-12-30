@@ -13,9 +13,9 @@ import { priceLabel } from "@/lib/dates";
 type Props = {
   eventId: string;
   title: string;
-  price: number;
+  price: number | null;
   ageInfo?: string;
-  mode?: "external" | "native" | "none";
+  mode?: "external" | "native" | "none" | "at_door" | "unknown";
   link?: string;
   remaining?: number;
   maxPerOrder?: number;
@@ -37,14 +37,13 @@ export function TicketAction({
   const max = Math.max(0, Math.min(maxPerOrder, remaining ?? 0));
   const selectedQuantity = Math.min(quantity, max);
   const external = mode === "external" && link && /^https:\/\//i.test(link);
-  const native = mode === "native" && preview;
+  const native = mode === "native" && preview && price !== null;
   if (!external && !native) return <div className="h-10" />;
   return (
     <>
-      <div className="h-32" />
-      <div className="fixed bottom-[calc(64px_+_env(safe-area-inset-bottom,0px))] left-1/2 z-30 w-full max-w-[520px] -translate-x-1/2 border-t border-border/70 bg-background/95 px-5 py-3 backdrop-blur-xl">
+      <div className="sticky bottom-[calc(64px_+_env(safe-area-inset-bottom,0px))] z-30 mt-auto w-full border-t border-border/70 bg-background/95 px-5 py-3 backdrop-blur-xl">
         <div className="flex items-center gap-4">
-          <div>
+          <div className="min-w-0 max-w-[45%] wrap-break-word">
             <p className="text-[17px] font-semibold tracking-[-0.02em]">
               {priceLabel(price)}
             </p>
@@ -64,9 +63,9 @@ export function TicketAction({
               }}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground"
+              className="flex h-12 min-w-max flex-1 items-center justify-center gap-2 rounded-full bg-primary px-3 text-[15px] whitespace-nowrap font-semibold text-primary-foreground"
             >
-              Ticket website <ExternalLink className="h-4 w-4" />
+              Ticket website <ExternalLink className="h-4 w-4 shrink-0" />
             </a>
           ) : (
             <button
@@ -76,7 +75,7 @@ export function TicketAction({
                 setQuantity(1);
                 setOpen(true);
               }}
-              className="h-12 flex-1 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground disabled:opacity-50"
+              className="h-12 min-w-max flex-1 rounded-full bg-primary px-3 text-[15px] whitespace-nowrap font-semibold text-primary-foreground disabled:opacity-50"
             >
               {max === 0 ? "Sold out" : "Get tickets"}
             </button>
@@ -134,7 +133,7 @@ export function TicketAction({
                 Subtotal
               </span>
               <span className="text-[16px] font-semibold tabular">
-                {priceLabel(price * selectedQuantity)}
+                {priceLabel(price === null ? null : price * selectedQuantity)}
               </span>
             </div>
             <p

@@ -73,7 +73,8 @@ export function dateButtonLabel(quick: string, rangeStart: Date, end?: Date) {
   if (quick === "tomorrow") return `Tomorrow, ${formatMonthDay(rangeStart)}`;
   return formatShortDay(rangeStart);
 }
-export function priceLabel(price: number) {
+export function priceLabel(price: number | null) {
+  if (price === null) return "Price TBD";
   return price <= 0
     ? "Free"
     : `$${Number.isInteger(price) ? price : price.toFixed(2)}`;

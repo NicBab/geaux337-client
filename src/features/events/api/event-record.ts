@@ -14,7 +14,7 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
     !/^[A-Z0-9]+(?:_[A-Z0-9]+)*$/.test(row.category) ||
     row.category === "ALL" ||
     !["PUBLISHED", "PASSED"].includes(row.status) ||
-    !["NONE", "EXTERNAL"].includes(row.ticketMode) ||
+    !["NONE", "EXTERNAL", "AT_DOOR", "UNKNOWN"].includes(row.ticketMode) ||
     ![
       row.title,
       row.description,
@@ -30,8 +30,11 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
     ![starts, ends, archive].every(Number.isFinite) ||
     ends <= starts ||
     archive <= ends ||
-    !Number.isSafeInteger(row.priceCents) ||
-    row.priceCents < 0
+    (row.priceCents !== null &&
+      (!Number.isSafeInteger(row.priceCents) || row.priceCents < 0)) ||
+    (row.ticketMode === "NONE" && row.priceCents !== 0) ||
+    ((row.ticketMode === "UNKNOWN" || row.ticketMode === "AT_DOOR") &&
+      row.priceCents === 0)
   ) {
     throw new Error("Invalid public event response");
   }
@@ -83,6 +86,7 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
   return {
     promotion: validPromotion ? promotion : undefined,
     id: row.id,
+    claimable: row.claimable === true,
     title: row.title,
     description: row.description,
     category: row.category.toLowerCase(),
@@ -104,8 +108,15 @@ export function mapPublicEvent(row: PublicEvent): EventRecord {
     website_url: businessWebsiteUrl(row.websiteUrl ?? undefined),
     latitude: mapped ? row.latitude : null,
     longitude: mapped ? row.longitude : null,
-    ticket_mode: row.ticketMode === "EXTERNAL" ? "external" : "none",
+    ticket_mode:
+      row.ticketMode === "EXTERNAL"
+        ? "external"
+        : row.ticketMode === "AT_DOOR"
+          ? "at_door"
+          : row.ticketMode === "UNKNOWN"
+            ? "unknown"
+            : "none",
     ticket_url: ticketUrl,
-    price: row.priceCents / 100,
+    price: row.priceCents === null ? null : row.priceCents / 100,
   };
 }
