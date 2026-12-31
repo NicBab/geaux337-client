@@ -1,7 +1,7 @@
 "use client";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 import { selectPromotedEvents } from "../event-promotions";
-import { PromotedEventCard } from "./PromotedEventCard";
+import { PromotedEventCarousel } from "./PromotedEventCarousel";
 import type { CategoryFilter, EventRecord } from "../events.types";
 import EventCard from "./EventCard";
 import { groupByDay } from "@/lib/dates";
@@ -87,16 +87,12 @@ export default function EventList({
   return (
     <>
       {promoted.length > 0 && (
-        <ul aria-label="Promoted events" className="space-y-3 px-5 pb-3 pt-2">
-          {promoted.map((event) => (
-            <PromotedEventCard
-              key={event.id}
-              event={event}
-              saved={savedIds.has(event.id)}
-              onToggleSaved={() => onToggleSaved(event.id)}
-            />
-          ))}
-        </ul>
+        <PromotedEventCarousel
+          key={promoted.map((event) => event.id).join("|")}
+          events={promoted}
+          savedIds={savedIds}
+          onToggleSaved={onToggleSaved}
+        />
       )}
       {regular}
     </>

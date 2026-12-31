@@ -21,6 +21,8 @@
     "@radix-ui/react-popover": "^1.1.6",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
+    "embla-carousel-auto-scroll": "8.6.0",
+    "embla-carousel-react": "8.6.0",
     "geist": "^1.4.2",
     "leaflet": "^1.9.4",
     "lucide-react": "0.475.0",
