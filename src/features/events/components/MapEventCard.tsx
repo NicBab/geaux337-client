@@ -6,7 +6,11 @@ import type { EventRecord } from "../events.types";
 import Link from "next/link";
 import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { scheduleDateLabel, formatTime } from "@/lib/dates";
+import {
+  scheduleDateLabel,
+  scheduleHasMultipleDays,
+  scheduleTimeLabel,
+} from "@/lib/dates";
 import { X } from "lucide-react";
 
 export default function MapEventCard({
@@ -39,8 +43,8 @@ export default function MapEventCard({
         <div className="min-w-0 flex-1 pr-6 pt-0.5">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
             {scheduleDateLabel(event)}
-            {(!event.schedule || event.schedule.length < 2) &&
-              ` · ${formatTime(event.start_time)}`}
+            {!scheduleHasMultipleDays(event) &&
+              ` · ${scheduleTimeLabel(event)}`}
           </p>
           <p className="mt-1 line-clamp-2 text-[14.5px] font-semibold leading-snug tracking-[-0.01em]">
             {event.title}

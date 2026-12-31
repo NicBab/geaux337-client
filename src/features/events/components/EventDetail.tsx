@@ -21,7 +21,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { businessWebsiteUrl } from "../event-website";
 import FavoriteButton from "./FavoriteButton";
 import { categoryLabel, categoryStyle } from "../event-categories";
-import { formatLongDay, formatTime } from "@/lib/dates";
+import { chicagoDay, formatLongDay, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/class-names";
 
 export default function EventDetail({
@@ -113,11 +113,15 @@ export default function EventDetail({
             />
             <div>
               {event.schedule?.length ? (
-                event.schedule.map((slot) => (
+                event.schedule.map((slot, index, slots) => (
                   <div key={slot.startsAt} className="mb-2">
-                    <p className="text-[14px] font-medium">
-                      {formatLongDay(slot.startsAt)}
-                    </p>
+                    {(index === 0 ||
+                      chicagoDay(slots[index - 1]!.startsAt).getTime() !==
+                        chicagoDay(slot.startsAt).getTime()) && (
+                      <p className="text-[14px] font-medium">
+                        {formatLongDay(slot.startsAt)}
+                      </p>
+                    )}
                     <p className="text-[13px] text-muted-foreground">
                       {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
                     </p>

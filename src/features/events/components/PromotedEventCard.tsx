@@ -5,7 +5,11 @@ import { useEventCatalog } from "../hooks/useEventCatalog";
 import { eventPhase } from "@/lib/dates";
 import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { scheduleDateLabel, formatTime } from "@/lib/dates";
+import {
+  scheduleDateLabel,
+  scheduleHasMultipleDays,
+  scheduleTimeLabel,
+} from "@/lib/dates";
 import type { EventRecord } from "../events.types";
 import { categoryLabel, categoryStyle } from "../event-categories";
 import FavoriteButton from "./FavoriteButton";
@@ -48,8 +52,8 @@ export function PromotedEventCard({
           </h3>
           <p className="mt-1.5 text-[13px] text-muted-foreground">
             {scheduleDateLabel(event)}
-            {(!event.schedule || event.schedule.length < 2) &&
-              ` · ${formatTime(event.start_time)}`}
+            {!scheduleHasMultipleDays(event) &&
+              ` · ${scheduleTimeLabel(event)}`}
           </p>
           <div className="mt-2">
             <p className="min-w-0 truncate text-[13px] text-muted-foreground">

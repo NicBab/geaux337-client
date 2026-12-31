@@ -149,12 +149,32 @@ export function scheduleOverlaps(
     );
   });
 }
+export function scheduleHasMultipleDays(event: ScheduledEvent) {
+  const slots = event.schedule;
+  return (
+    !!slots &&
+    slots.length > 1 &&
+    chicagoDay(slots[0]!.startsAt).getTime() !==
+      chicagoDay(slots.at(-1)!.startsAt).getTime()
+  );
+}
 export function scheduleDateLabel(event: ScheduledEvent) {
-  return event.schedule && event.schedule.length > 1
-    ? formatShortDay(event.schedule[0]!.startsAt) +
+  return scheduleHasMultipleDays(event)
+    ? formatShortDay(event.schedule![0]!.startsAt) +
         " – " +
-        formatShortDay(event.schedule.at(-1)!.startsAt)
+        formatShortDay(event.schedule!.at(-1)!.startsAt)
     : formatShortDay(event.start_time);
+}
+export function scheduleTimeLabel(event: ScheduledEvent) {
+  const slots = event.schedule;
+  if (!slots || slots.length < 2) return formatTime(event.start_time);
+  if (slots.length > 2) return slots.length + " showtimes";
+  return slots.map((slot) => formatTime(slot.startsAt)).join(" · ");
+}
+export function scheduleListingLabel(event: ScheduledEvent) {
+  return scheduleHasMultipleDays(event)
+    ? scheduleDateLabel(event)
+    : scheduleTimeLabel(event);
 }
 
 // Display-only live status: preserve the existing phase and archive rules.

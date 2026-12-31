@@ -8,7 +8,7 @@ import { TicketAvailability } from "./TicketAvailability";
 import { MediaImage } from "@/components/ui/MediaImage";
 import FavoriteButton from "./FavoriteButton";
 import { categoryLabel, categoryStyle } from "../event-categories";
-import { formatTime, scheduleDateLabel } from "@/lib/dates";
+import { scheduleListingLabel } from "@/lib/dates";
 
 export default function EventCard({
   event,
@@ -42,11 +42,7 @@ export default function EventCard({
               {categoryLabel(event.category, event.categoryLabel)}
             </span>
             <span className="text-foreground/25">·</span>
-            <span>
-              {event.schedule && event.schedule.length > 1
-                ? scheduleDateLabel(event)
-                : formatTime(event.start_time)}
-            </span>
+            <span>{scheduleListingLabel(event)}</span>
           </p>
           <h3 className="mt-1 line-clamp-2 text-[15.5px] font-semibold leading-[1.32] tracking-[-0.012em] text-foreground">
             {event.title}
