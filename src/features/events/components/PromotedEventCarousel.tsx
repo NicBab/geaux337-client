@@ -3,11 +3,11 @@
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { EventRecord } from "../events.types";
 import { PromotedEventCard } from "./PromotedEventCard";
 
-export function PromotedEventCarousel({
+function PromotedEventCarouselContent({
   events,
   savedIds,
   onToggleSaved,
@@ -20,18 +20,15 @@ export function PromotedEventCarousel({
   const plugins = useMemo(
     () => [
       AutoScroll({
-        active: !paused,
+        playOnInit: false,
         speed: 0.65,
         startDelay: 2800,
         stopOnInteraction: false,
         stopOnMouseEnter: true,
         stopOnFocusIn: true,
-        breakpoints: {
-          "(prefers-reduced-motion: reduce)": { active: false },
-        },
       }),
     ],
-    [paused],
+    [],
   );
   const [viewportRef, api] = useEmblaCarousel(
     { align: "start", loop: true, dragFree: true },
@@ -56,13 +53,29 @@ export function PromotedEventCarousel({
     () => false,
   );
 
+  useEffect(() => {
+    if (!api || !scrollable || events.length < 2) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function syncPlayback() {
+      if (!api || api.scrollSnapList().length < 2) return;
+      const autoScroll = api.plugins().autoScroll;
+      if (!autoScroll) return;
+      if (paused || motion.matches) autoScroll.stop();
+      else autoScroll.play();
+    }
+    syncPlayback();
+    api.on("reInit", syncPlayback);
+    motion.addEventListener("change", syncPlayback);
+    return () => {
+      api.off("reInit", syncPlayback);
+      motion.removeEventListener("change", syncPlayback);
+    };
+  }, [api, events.length, paused, scrollable]);
+
   function move(direction: "previous" | "next") {
-    if (!api) return;
-    const autoScroll = api.plugins().autoScroll;
-    autoScroll?.stop();
+    if (!api || !scrollable || events.length < 2) return;
     if (direction === "previous") api.scrollPrev();
     else api.scrollNext();
-    if (!paused) autoScroll?.play();
   }
 
   const controlClass =
@@ -126,5 +139,18 @@ export function PromotedEventCarousel({
         </div>
       )}
     </section>
+  );
+}
+
+export function PromotedEventCarousel(props: {
+  events: EventRecord[];
+  savedIds: ReadonlySet<string>;
+  onToggleSaved: (id: string) => void;
+}) {
+  return (
+    <PromotedEventCarouselContent
+      key={props.events.length > 1 ? "multiple" : "single"}
+      {...props}
+    />
   );
 }
