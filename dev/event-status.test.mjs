@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   eventDisplayStatus,
+  rangeForQuick,
   scheduleListingDateLabel,
   scheduleTimeLabel,
 } from "../src/lib/dates.ts";
@@ -48,7 +49,7 @@ test("soon starts exactly one hour before, then transitions to now and passed", 
   const value = event("2027-01-01T02:00:00Z", "2027-01-01T04:00:00Z");
   assert.equal(
     eventDisplayStatus(value, Date.parse("2027-01-01T00:59:59Z")),
-    null,
+    "tonight",
   );
   assert.equal(
     eventDisplayStatus(value, Date.parse("2027-01-01T01:00:00Z")),
@@ -113,5 +114,48 @@ test("server-marked passed events retain their existing status", () => {
   assert.equal(
     eventDisplayStatus(value, Date.parse("2027-01-01T15:30:00Z")),
     "passed",
+  );
+});
+
+test("today and tonight split at 5 PM Central on the event's local date", () => {
+  const now = Date.parse("2026-12-31T17:00:00Z");
+  const before = event("2026-12-31T22:59:00Z", "2027-01-01T00:00:00Z");
+  const at = event("2026-12-31T23:00:00Z", "2027-01-01T01:00:00Z");
+  const after = event("2027-01-01T02:00:00Z", "2027-01-01T04:00:00Z");
+  assert.equal(eventDisplayStatus(before, now), "today");
+  assert.equal(eventDisplayStatus(at, now), "tonight");
+  assert.equal(eventDisplayStatus(after, now), "tonight");
+  assert.equal(
+    rangeForQuick("tonight", new Date(now)).start.getTime(),
+    Date.parse("2026-12-31T23:00:00Z"),
+  );
+});
+
+test("the 5 PM boundary follows daylight saving time in Lafayette", () => {
+  const now = Date.parse("2027-07-01T16:00:00Z");
+  const before = event("2027-07-01T21:59:00Z", "2027-07-01T23:00:00Z", {
+    archiveAt: "2027-07-03T08:00:00Z",
+  });
+  const at = event("2027-07-01T22:00:00Z", "2027-07-02T00:00:00Z", {
+    archiveAt: "2027-07-03T08:00:00Z",
+  });
+  assert.equal(eventDisplayStatus(before, now), "today");
+  assert.equal(eventDisplayStatus(at, now), "tonight");
+});
+
+test("the closest actual showtime determines today or tonight", () => {
+  const value = event("2026-12-31T14:00:00Z", "2027-01-01T02:00:00Z", {
+    schedule: [
+      { startsAt: "2026-12-31T14:00:00Z", endsAt: "2026-12-31T15:00:00Z" },
+      { startsAt: "2026-12-31T23:00:00Z", endsAt: "2027-01-01T02:00:00Z" },
+    ],
+  });
+  assert.equal(
+    eventDisplayStatus(value, Date.parse("2026-12-31T18:00:00Z")),
+    "tonight",
+  );
+  assert.equal(
+    eventDisplayStatus(value, Date.parse("2026-12-31T22:30:00Z")),
+    "soon",
   );
 });

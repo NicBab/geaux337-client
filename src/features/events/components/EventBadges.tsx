@@ -19,6 +19,22 @@ export function EventStatusBadge({
       </span>
     );
   }
+  if (status === "today") {
+    return (
+      <span className={`${pill} bg-sky-500/10 text-sky-800 dark:text-sky-300`}>
+        Today
+      </span>
+    );
+  }
+  if (status === "tonight") {
+    return (
+      <span
+        className={`${pill} bg-violet-500/10 text-violet-800 dark:text-violet-300`}
+      >
+        Tonight
+      </span>
+    );
+  }
   if (status === "tomorrow") {
     return (
       <span

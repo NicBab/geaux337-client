@@ -22,7 +22,7 @@ export function rangeForQuick(quick: string, now = new Date()) {
     return { start: today, end: addDays(today, 14) };
   if (quick === "tonight") {
     const start = new TZDate(today.getTime(), EVENT_TIME_ZONE);
-    start.setHours(18, 0, 0, 0);
+    start.setHours(17, 0, 0, 0);
     return { start, end: addDays(today, 1) };
   }
   if (quick === "tomorrow")
@@ -205,7 +205,8 @@ export function eventIsHappeningNow(
 }
 
 // Display status follows the next actual showtime, not the event's overall date range.
-export type EventDisplayStatus = "passed" | "now" | "soon" | "tomorrow";
+export type EventDisplayStatus =
+  "passed" | "now" | "soon" | "today" | "tonight" | "tomorrow";
 
 export function eventDisplayStatus(
   event: EventSchedule & ScheduledEvent,
@@ -222,6 +223,11 @@ export function eventDisplayStatus(
   const nextStart = Math.min(...starts.filter((start) => start > now));
   if (!Number.isFinite(nextStart)) return null;
   if (nextStart - now <= 60 * 60 * 1000) return "soon";
+
+  const tonight = rangeForQuick("tonight", new Date(now));
+  if (nextStart < tonight.end.getTime()) {
+    return nextStart < tonight.start.getTime() ? "today" : "tonight";
+  }
 
   const tomorrow = rangeForQuick("tomorrow", new Date(now));
   if (
