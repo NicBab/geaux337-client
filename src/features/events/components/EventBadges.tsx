@@ -1,4 +1,4 @@
-import { eventIsHappeningNow, eventPhase, priceLabel } from "@/lib/dates";
+import { eventDisplayStatus, priceLabel } from "@/lib/dates";
 import type { EventRecord } from "../events.types";
 
 const pill =
@@ -11,14 +11,33 @@ export function EventStatusBadge({
   event: EventRecord;
   now: number;
 }) {
-  if (eventPhase(event, now) === "passed") {
+  const status = eventDisplayStatus(event, now);
+  if (status === "passed") {
     return (
       <span className={`${pill} bg-red-500/10 text-red-700 dark:text-red-300`}>
         Passed
       </span>
     );
   }
-  if (!eventIsHappeningNow(event, now)) return null;
+  if (status === "tomorrow") {
+    return (
+      <span
+        className={`${pill} bg-blue-500/10 text-blue-700 dark:text-blue-300`}
+      >
+        Tomorrow
+      </span>
+    );
+  }
+  if (status === "soon") {
+    return (
+      <span
+        className={`${pill} bg-amber-500/15 text-amber-800 dark:text-amber-300`}
+      >
+        Happening Soon
+      </span>
+    );
+  }
+  if (status !== "now") return null;
   return (
     <span
       className={`${pill} bg-amber-500/15 text-amber-800 dark:text-amber-300`}

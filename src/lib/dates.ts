@@ -171,6 +171,14 @@ export function scheduleTimeLabel(event: ScheduledEvent) {
   if (slots.length > 2) return slots.length + " showtimes";
   return slots.map((slot) => formatTime(slot.startsAt)).join(" · ");
 }
+export function scheduleListingDateLabel(event: ScheduledEvent) {
+  return scheduleHasMultipleDays(event)
+    ? formatMonthDay(event.schedule![0]!.startsAt) +
+        " – " +
+        formatMonthDay(event.schedule!.at(-1)!.startsAt)
+    : formatMonthDay(event.start_time);
+}
+
 export function scheduleListingLabel(event: ScheduledEvent) {
   return scheduleHasMultipleDays(event)
     ? scheduleDateLabel(event)
@@ -194,4 +202,33 @@ export function eventIsHappeningNow(
   return slots.some(
     (slot) => Date.parse(slot.startsAt) <= now && now < Date.parse(slot.endsAt),
   );
+}
+
+// Display status follows the next actual showtime, not the event's overall date range.
+export type EventDisplayStatus = "passed" | "now" | "soon" | "tomorrow";
+
+export function eventDisplayStatus(
+  event: EventSchedule & ScheduledEvent,
+  now: number,
+): EventDisplayStatus | null {
+  const phase = eventPhase(event, now);
+  if (phase === "passed") return "passed";
+  if (phase !== "upcoming") return null;
+  if (eventIsHappeningNow(event, now)) return "now";
+
+  const starts = event.schedule?.length
+    ? event.schedule.map((slot) => Date.parse(slot.startsAt))
+    : [Date.parse(event.start_time)];
+  const nextStart = Math.min(...starts.filter((start) => start > now));
+  if (!Number.isFinite(nextStart)) return null;
+  if (nextStart - now <= 60 * 60 * 1000) return "soon";
+
+  const tomorrow = rangeForQuick("tomorrow", new Date(now));
+  if (
+    nextStart >= tomorrow.start.getTime() &&
+    nextStart < tomorrow.end.getTime()
+  ) {
+    return "tomorrow";
+  }
+  return null;
 }
