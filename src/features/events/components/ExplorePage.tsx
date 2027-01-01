@@ -97,7 +97,7 @@ export default function ExplorePage() {
       <div className="flex items-center justify-between gap-2 px-5 pb-1 pt-4">
         <p className="text-[13px] font-medium text-muted-foreground">
           {!unavailable
-            ? `${events.length} ${events.length === 1 ? "event" : "events"}${city ? ` in ${city}` : ""}${quick === "all" ? " · Next 2 weeks" : ""}`
+            ? `${events.length} ${events.length === 1 ? "event" : "events"}${city ? ` in ${city}` : ""}${quick === "all" ? (search.trim() ? " · All dates" : " · Next 2 weeks") : ""}`
             : "Event feed unavailable"}
         </p>
         <button

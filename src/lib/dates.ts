@@ -103,25 +103,36 @@ type EventSchedule = {
 };
 export type EventPhase = "upcoming" | "passed" | "archived";
 
+
 export function eventPhase(event: EventSchedule, now: number): EventPhase {
   const end = new Date(event.end_time || event.start_time).getTime();
-  if (event.archiveAt && Date.parse(event.archiveAt) <= now) return "archived";
-  if (!Number.isFinite(end) || (now < end && event.status !== "passed"))
-    return "upcoming";
-  if (event.archiveAt) return "passed";
-  const localEnd = new TZDate(end, EVENT_TIME_ZONE);
-  const archiveAt = new TZDate(
-    localEnd.getFullYear(),
-    localEnd.getMonth(),
-    localEnd.getDate() + 1,
-    3,
-    0,
-    0,
-    0,
-    EVENT_TIME_ZONE,
-  ).getTime();
+
+  if (!Number.isFinite(end) || now < end) return "upcoming";
+
+  const archiveAt = end + 2 * 60 * 60 * 1000;
+
   return now >= archiveAt ? "archived" : "passed";
 }
+
+// export function eventPhase(event: EventSchedule, now: number): EventPhase {
+//   const end = new Date(event.end_time || event.start_time).getTime();
+//   if (event.archiveAt && Date.parse(event.archiveAt) <= now) return "archived";
+//   if (!Number.isFinite(end) || (now < end && event.status !== "passed"))
+//     return "upcoming";
+//   if (event.archiveAt) return "passed";
+//   const localEnd = new TZDate(end, EVENT_TIME_ZONE);
+//   const archiveAt = new TZDate(
+//     localEnd.getFullYear(),
+//     localEnd.getMonth(),
+//     localEnd.getDate() + 1,
+//     3,
+//     0,
+//     0,
+//     0,
+//     EVENT_TIME_ZONE,
+//   ).getTime();
+//   return now >= archiveAt ? "archived" : "passed";
+// }
 
 type ScheduledEvent = {
   start_time: string;

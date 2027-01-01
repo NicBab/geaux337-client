@@ -25,17 +25,18 @@ export function useEventFilters(events: EventRecord[], now: number) {
   const filtered = useMemo(
     () =>
       events.filter((event) => {
+        const term = search.trim().toLowerCase();
+        const searchAllDates = quick === "all" && term.length > 0;
         const starts = new Date(event.start_time);
         const inRange = scheduleOverlaps(event, range);
-        // The Today feed retains completed previous-day events through their Central 3 AM cutoff.
+        // Preserve recently passed events until their archive cutoff.
         const inGracePeriod =
           (quick === "today" || quick === "all") &&
           starts < range.start &&
           eventPhase(event, now) === "passed";
-        const term = search.trim().toLowerCase();
         return (
           eventPhase(event, now) !== "archived" &&
-          (inRange || inGracePeriod) &&
+          (searchAllDates || inRange || inGracePeriod) &&
           (category === "all" || event.category === category) &&
           (!city || event.city.toLowerCase() === city.toLowerCase()) &&
           (!term ||
