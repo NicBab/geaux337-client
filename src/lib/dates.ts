@@ -222,7 +222,7 @@ export function eventDisplayStatus(
     : [Date.parse(event.start_time)];
   const nextStart = Math.min(...starts.filter((start) => start > now));
   if (!Number.isFinite(nextStart)) return null;
-  if (nextStart - now <= 60 * 60 * 1000) return "soon";
+  if (nextStart - now <= 2 * 60 * 60 * 1000) return "soon";
 
   const tonight = rangeForQuick("tonight", new Date(now));
   if (nextStart < tonight.end.getTime()) {
