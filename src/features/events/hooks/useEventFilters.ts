@@ -26,7 +26,8 @@ export function useEventFilters(events: EventRecord[], now: number) {
     () =>
       events.filter((event) => {
         const term = search.trim().toLowerCase();
-        const searchAllDates = quick === "all" && term.length > 0;
+        const browseAllDates =
+          quick === "all" && (category !== "all" || term.length > 0);
         const starts = new Date(event.start_time);
         const inRange = scheduleOverlaps(event, range);
         // Preserve recently passed events until their archive cutoff.
@@ -36,7 +37,7 @@ export function useEventFilters(events: EventRecord[], now: number) {
           eventPhase(event, now) === "passed";
         return (
           eventPhase(event, now) !== "archived" &&
-          (searchAllDates || inRange || inGracePeriod) &&
+          (browseAllDates || inRange || inGracePeriod) &&
           (category === "all" || event.category === category) &&
           (!city || event.city.toLowerCase() === city.toLowerCase()) &&
           (!term ||

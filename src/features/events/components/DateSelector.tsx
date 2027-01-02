@@ -99,7 +99,7 @@ export default function DateSelector({
               setOpen(false);
             }}
           >
-            Clear date · Next 2 weeks
+            Clear date
           </button>
         </div>
       </PopoverContent>

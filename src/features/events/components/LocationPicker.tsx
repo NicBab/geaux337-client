@@ -25,12 +25,15 @@ export default function LocationPicker({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[13px] font-medium text-foreground/70 transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.07]"
+          className="flex min-w-0 items-center gap-1.5 rounded-full px-1 py-1 text-[12px] font-medium text-foreground/70 transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.07] min-[360px]:px-2 min-[360px]:text-[13px]"
         >
-          <MapPin className="h-[14px] w-[14px] text-brand" strokeWidth={2.2} />
-          <span className="max-w-[150px] truncate">{label}</span>
+          <MapPin
+            className="h-[14px] w-[14px] shrink-0 text-brand"
+            strokeWidth={2.2}
+          />
+          <span className="min-w-0 max-w-[150px] truncate">{label}</span>
           <ChevronDown
-            className="h-3.5 w-3.5 text-foreground/35"
+            className="h-3.5 w-3.5 shrink-0 text-foreground/35"
             strokeWidth={2.4}
           />
         </button>
