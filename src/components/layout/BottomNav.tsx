@@ -16,7 +16,7 @@ export default function BottomNav({ preview }: { preview: boolean }) {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[520px] -translate-x-1/2 border-t border-border/70 bg-background/92 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-40 w-full border-t border-border/70 bg-background/92 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl">
       <div className={cn("grid h-16", preview ? "grid-cols-5" : "grid-cols-4")}>
         {ITEMS.filter((item) => preview || item.to !== "/tickets").map(
           ({ to, label, icon: Icon }) => {
