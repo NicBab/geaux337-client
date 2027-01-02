@@ -8,7 +8,6 @@ import EventList from "./EventList";
 import LocationPicker from "./LocationPicker";
 import QuickFilters from "./QuickFilters";
 import SearchBar from "./SearchBar";
-import ViewToggle from "./ViewToggle";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { RefreshCw } from "lucide-react";
 import { EventFeedUnavailable } from "./EventFeedUnavailable";
@@ -44,7 +43,7 @@ export default function ExplorePage() {
     <div>
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/88 backdrop-blur-xl">
         <div className="px-5 pb-3 pt-4">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center justify-between gap-2">
             <BrandLogo />
             <LocationPicker value={city} onChange={setCity} />
           </div>
@@ -56,7 +55,7 @@ export default function ExplorePage() {
 
       <div className="px-5 pt-4">
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <div className="grid min-w-0 flex-1 basis-[280px] grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2">
+          <div className="grid min-w-0 flex-1 basis-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2">
             <DateSelector
               label={dateButtonLabel(quick, range.start, range.end)}
               selected={
@@ -78,9 +77,6 @@ export default function ExplorePage() {
               onSelect={setCategory}
             />
           </div>
-          <div className="shrink-0">
-            <ViewToggle current="list" />
-          </div>
         </div>
         <div className="mt-3">
           <QuickFilters value={quick} onSelect={setQuick} />
@@ -97,7 +93,7 @@ export default function ExplorePage() {
       <div className="flex items-center justify-between gap-2 px-5 pb-1 pt-4">
         <p className="text-[13px] font-medium text-muted-foreground">
           {!unavailable
-            ? `${events.length} ${events.length === 1 ? "event" : "events"}${city ? ` in ${city}` : ""}${quick === "all" ? (search.trim() ? " · All dates" : " · Next 2 weeks") : ""}`
+            ? `${events.length} ${events.length === 1 ? "event" : "events"}${city ? ` in ${city}` : ""}${quick === "all" ? (category !== "all" || search.trim() ? " · All dates" : " · Next 30 days") : ""}`
             : "Event feed unavailable"}
         </p>
         <button

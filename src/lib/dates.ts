@@ -19,7 +19,7 @@ export const chicagoDay = (value: DateValue = new Date()) =>
 export function rangeForQuick(quick: string, now = new Date()) {
   const today = chicagoDay(now);
   if (quick === "all" || quick === "")
-    return { start: today, end: addDays(today, 14) };
+    return { start: today, end: addDays(today, 30) };
   if (quick === "tonight") {
     const start = new TZDate(today.getTime(), EVENT_TIME_ZONE);
     start.setHours(17, 0, 0, 0);

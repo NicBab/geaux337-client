@@ -19,8 +19,10 @@ export default function QuickFilters({
 }) {
   return (
     <div
+      role="group"
+      aria-label="Filter by day or time"
       className={cn(
-        "-mx-5 flex gap-2 overflow-x-auto px-5 no-scrollbar",
+        "flex w-fit max-w-full items-center gap-0 rounded-full border border-border bg-card p-0.5 min-[360px]:gap-1",
         className,
       )}
     >
@@ -33,10 +35,10 @@ export default function QuickFilters({
             onClick={() => onSelect(active ? "all" : filter.id)}
             aria-pressed={active}
             className={cn(
-              "h-9 shrink-0 rounded-full px-4 text-[13px] font-medium transition-all duration-200",
+              "h-8 shrink-0 whitespace-nowrap rounded-full px-1.5 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 min-[360px]:px-2.5 min-[360px]:text-xs",
               active
-                ? "bg-primary text-primary-foreground shadow-[0_2px_10px_-3px_hsl(var(--primary)/0.7)]"
-                : "border border-border bg-card text-foreground/70 hover:text-foreground",
+                ? "bg-primary/15 text-primary hover:bg-primary/20"
+                : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {filter.label}

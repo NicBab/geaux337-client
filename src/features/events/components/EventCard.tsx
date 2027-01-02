@@ -30,9 +30,9 @@ export default function EventCard({
     <li className="relative">
       <Link
         href={`/events/${event.id}`}
-        className="flex gap-3.5 py-4 pl-5 pr-12 transition-colors active:bg-foreground/[0.03]"
+        className="flex gap-2.5 px-3 py-3 transition-colors active:bg-foreground/[0.03] min-[420px]:gap-3.5 min-[420px]:py-4 min-[420px]:pl-5 min-[420px]:pr-12 max-[419px]:[&_h3]:pr-9 max-[419px]:[&_p:first-child]:pr-9"
       >
-        <div className="h-[104px] w-[104px] shrink-0 overflow-hidden rounded-[18px] bg-muted">
+        <div className="size-16 shrink-0 overflow-hidden rounded-[18px] bg-muted min-[320px]:size-[76px] min-[360px]:size-[88px] min-[420px]:size-[104px]">
           <MediaImage
             src={event.image_url}
             alt={event.title}
@@ -63,7 +63,7 @@ export default function EventCard({
           <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">
             {event.venue_name}
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-1 min-[420px]:gap-1.5 max-[419px]:[&>span]:shrink-0 max-[419px]:[&>span]:px-1.5 max-[419px]:[&>span]:text-[10px]">
             <EventStatusBadge event={event} now={now} />
             <EventAdmissionBadges event={event} />
           </div>
